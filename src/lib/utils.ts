@@ -52,7 +52,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
         case "Kayak": {
             const url = new URL(provider.url);
-            url.pathname += `/flights/${departureCity}-${destinationCity}/${departDate}`;
+            url.pathname += `flights/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
                 url.pathname += `/${retDate}`;
             }
@@ -65,24 +65,24 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             const baseUrl = 'https://www.expedia.com/Flights-Search';
             const params = new URLSearchParams();
             
-            const departDateExpedia = format(departureDate, 'M/d/yyyy');
-            const leg1 = `from:${departureCityInfo.label} (${departureCityInfo.value}),to:${destinationCityInfo.label} (${destinationCityInfo.value}),departure:${departDateExpedia}TANYT`;
+            params.append('trip', returnDate ? 'roundtrip' : 'oneway');
+            
+            const departDateExpedia = format(departureDate, 'yyyy-MM-dd');
+            params.append('d1', departDateExpedia);
+
+            const leg1 = `from:${departureCityInfo.label} (${departureCityInfo.value}),to:${destinationCityInfo.label} (${destinationCityInfo.value}),departure:${format(departureDate, 'MM/dd/yyyy')}TANYT`;
             params.append('leg1', leg1);
 
             if (returnDate) {
-                const returnDateExpedia = format(returnDate, 'M/d/yyyy');
-                const leg2 = `from:${destinationCityInfo.label} (${destinationCityInfo.value}),to:${departureCityInfo.label} (${departureCityInfo.value}),departure:${returnDateExpedia}TANYT`;
+                const returnDateExpedia = format(returnDate, 'yyyy-MM-dd');
+                const leg2 = `from:${destinationCityInfo.label} (${destinationCityInfo.value}),to:${departureCityInfo.label} (${departureCityInfo.value}),departure:${format(returnDate, 'MM/dd/yyyy')}TANYT`;
                 params.append('leg2', leg2);
-                params.append('trip', 'roundtrip');
-                params.append('toDate', returnDateExpedia);
-            } else {
-                params.append('trip', 'oneway');
+                params.append('d2', returnDateExpedia);
             }
             
-            params.append('options', 'cabinclass:economy');
-            params.append('fromDate', departDateExpedia);
             params.append('passengers', `adults:${passengers},children:0,infantinlap:N`);
             params.append('mode', 'search');
+            params.append('options', 'cabinclass:economy');
 
 
             return `${baseUrl}?${params.toString()}`;
