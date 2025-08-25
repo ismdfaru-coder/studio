@@ -29,20 +29,30 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
     switch (provider.name) {
         case "Google Flights": {
-            const url = new URL('https://www.google.com/travel/flights/search');
-            url.searchParams.append('lcs', '1');
-            url.searchParams.append('ifb', '1');
-            url.searchParams.append('pax', `${passengers},0,0`);
+            const url = new URL('https://www.google.com/travel/flights');
+            url.pathname += '/search';
+            url.searchParams.append('flights', [
+                `f=${departureCityInfo.value}`,
+                `t=${destinationCityInfo.value}`,
+                `d=${departDate}`
+            ].join(';'));
+            if (returnDate) {
+                 url.searchParams.append('flights', [
+                    `f=${destinationCityInfo.value}`,
+                    `t=${departureCityInfo.value}`,
+                    `d=${retDate}`
+                ].join(';'));
+            }
             url.searchParams.append('gl', 'us');
             url.searchParams.append('hl', 'en');
-            const trips = `${departureCityInfo.value}-${destinationCityInfo.value}-${departDate}${returnDate ? `_${destinationCityInfo.value}-${departureCityInfo.value}-${retDate}` : ''}`;
-            url.searchParams.append('tfs', `q=${trips}`);
+            url.searchParams.append('c', 'USD');
+            url.searchParams.append('pax', `${passengers},0,0`);
             return url.toString();
         }
 
         case "Kayak": {
             const url = new URL(provider.url);
-            url.pathname += `/${departureCity}-${destinationCity}/${departDate}`;
+            url.pathname += `/flights/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
                 url.pathname += `/${retDate}`;
             }
