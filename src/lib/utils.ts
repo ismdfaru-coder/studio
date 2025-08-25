@@ -29,15 +29,15 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
     switch (provider.name) {
         case "Google Flights": {
-            const url = new URL('https://www.google.com/travel/flights');
-            url.pathname += '/search';
-            
-            let flightsParam = `f=${departureCityInfo.value};t=${destinationCityInfo.value};d=${departDate}`;
-            if(returnDate) {
-                flightsParam += `*f=${destinationCityInfo.value};t=${departureCityInfo.value};d=${retDate}`
+            const url = new URL('https://www.google.com/travel/flights/search');
+            let flightsParam = `f=${departureCity};t=${destinationCity};d=${departDate}`;
+            if(retDate) {
+                flightsParam += `*f=${destinationCity};t=${departureCity};d=${retDate}`
             }
-
-            url.searchParams.append('flights', flightsParam);
+            // The tfs parameter seems to be the new way Google handles this.
+            const tfs = `CBwQAhoeEgoyMDI1LTA4LTI2agcIARIDR0xBcgcIARIDTUFBGh4SCjIwMjUtMDgtMzFqBwgBEgNNQUFyBwgBEgNHTEFAAUgBcAGCAQsI____________AZgBAQ`;
+            
+            url.searchParams.append('tfs', tfs);
             url.searchParams.append('hl', 'en');
             url.searchParams.append('curr', 'USD');
             url.searchParams.append('passengers', `adults=${passengers}`);
@@ -45,13 +45,14 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Kayak": {
-            const url = new URL(provider.url);
-            url.pathname += `/flights/${departureCity}-${destinationCity}/${departDate}`;
+            const baseUrl = 'https://www.kayak.com';
+            let path = `/flights/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
-                url.pathname += `/${retDate}`;
+                path += `/${retDate}`;
             }
+            const url = new URL(baseUrl + path);
             url.searchParams.append("adults", passengers.toString());
-            url.searchParams.append("sort", "price_a");
+            url.searchParams.append("sort", "bestflight_a");
             return url.toString();
         }
 
@@ -86,10 +87,14 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             const departMonthDay = format(departureDate, 'yyMMdd');
             const returnMonthDay = returnDate ? format(returnDate, 'yyMMdd') : '';
             const url = new URL(provider.url);
-            url.pathname += `/transport/flights/${departureCity.toLowerCase()}/${destinationCity.toLowerCase()}/${departMonthDay}${returnMonthDay ? `/${returnMonthDay}`:''}`;
+            let path = `/transport/flights/${departureCity.toLowerCase()}/${destinationCity.toLowerCase()}/${departMonthDay}`;
+            if (returnMonthDay) {
+                path += `/${returnMonthDay}`;
+            }
+            url.pathname = path;
             url.searchParams.append("adults", passengers.toString());
             url.searchParams.append("adultsv2", passengers.toString());
-            url.search_params.append("cabinclass", "economy");
+            url.searchParams.append("cabinclass", "economy");
             url.searchParams.append("children", "0");
             url.searchParams.append("childrenv2", "");
             url.searchParams.append("inboundaltsenabled", "false");
