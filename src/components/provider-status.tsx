@@ -1,15 +1,36 @@
 "use client";
 
-import type { Provider } from "@/lib/types";
+import type { Provider, SearchParams } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import { LoaderCircle, CheckCircle, XCircle } from "lucide-react";
+import { format } from "date-fns";
 
 type ProviderStatusProps = {
   providers: Provider[];
+  searchParams: SearchParams | null;
 };
 
-export function ProviderStatus({ providers }: ProviderStatusProps) {
+export function ProviderStatus({ providers, searchParams }: ProviderStatusProps) {
+    const handleSelectProvider = (providerUrl: string) => {
+        if (!searchParams) return;
+
+        const { departureCity, destinationCity, departureDate, returnDate, passengers } = searchParams;
+        const url = new URL(providerUrl);
+        const params = new URLSearchParams();
+
+        params.append("from", departureCity);
+        params.append("to", destinationCity);
+        params.append("depart", format(departureDate, 'yyyy-MM-dd'));
+        if (returnDate) {
+            params.append("return", format(returnDate, 'yyyy-MM-dd'));
+        }
+        params.append("passengers", passengers.toString());
+        
+        window.open(`${url.toString()}?${params.toString()}`, '_blank');
+    }
+
   return (
     <div>
       <h2 className="text-2xl font-bold tracking-tight mb-4">Checking Partners...</h2>
@@ -48,12 +69,17 @@ export function ProviderStatus({ providers }: ProviderStatusProps) {
                   <p className="text-sm font-medium">Error</p>
                 </div>
               )}
-              <div className="flex items-center pt-1 mt-2">
-                  {provider.status === 'searching' && <LoaderCircle className="h-4 w-4 text-muted-foreground animate-spin"/>}
-                  {provider.status === 'completed' && <CheckCircle className="h-4 w-4 text-green-500"/>}
-                  <p className="text-xs text-muted-foreground ml-2">
-                    {provider.status.charAt(0).toUpperCase() + provider.status.slice(1)}
-                  </p>
+              <div className="flex items-center justify-between pt-1 mt-2">
+                  <div className="flex items-center">
+                    {provider.status === 'searching' && <LoaderCircle className="h-4 w-4 text-muted-foreground animate-spin"/>}
+                    {provider.status === 'completed' && <CheckCircle className="h-4 w-4 text-green-500"/>}
+                    <p className="text-xs text-muted-foreground ml-2">
+                        {provider.status.charAt(0).toUpperCase() + provider.status.slice(1)}
+                    </p>
+                  </div>
+                  {provider.status === 'completed' && (
+                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider.url)}>Select</Button>
+                  )}
               </div>
             </CardContent>
           </Card>

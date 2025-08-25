@@ -18,11 +18,13 @@ export default function Home() {
   const [flights, setFlights] = useState<Flight[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchCompleted, setSearchCompleted] = useState(false);
+  const [currentSearchParams, setCurrentSearchParams] = useState<SearchParams | null>(null);
 
   const handleSearch = (searchParams: SearchParams) => {
     setIsSearching(true);
     setSearchCompleted(false);
     setFlights([]);
+    setCurrentSearchParams(searchParams);
     setProviders(INITIAL_PROVIDERS.map((p) => ({ ...p, status: "searching" })));
 
     let completedProviders = 0;
@@ -56,6 +58,7 @@ export default function Home() {
     setFlights([]);
     setIsSearching(false);
     setSearchCompleted(false);
+    setCurrentSearchParams(null);
   };
 
   return (
@@ -79,7 +82,7 @@ export default function Home() {
 
             {(isSearching || searchCompleted) && (
               <>
-                <ProviderStatus providers={providers} />
+                <ProviderStatus providers={providers} searchParams={currentSearchParams} />
                 <div>
                   <div className="flex justify-between items-center mb-4">
                     <h2 className="text-2xl font-bold tracking-tight">
