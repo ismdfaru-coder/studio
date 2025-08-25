@@ -22,20 +22,11 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
         }
     }
 
-  const sortedProviders = [...providers].sort((a, b) => {
-    if (a.status === 'error' && b.status !== 'error') return 1;
-    if (b.status === 'error' && a.status !== 'error') return -1;
-    if (a.price === undefined && b.price !== undefined) return 1;
-    if (a.price !== undefined && b.price === undefined) return -1;
-    if (a.price !== undefined && b.price !== undefined) return a.price - b.price;
-    return 0; 
-  });
-
   return (
     <div>
       <h2 className="text-2xl font-bold tracking-tight mb-4">Checking Partners...</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {sortedProviders.map((provider) => (
+        {providers.map((provider) => (
           <Card key={provider.name} className="flex flex-col justify-between overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{provider.name}</CardTitle>
@@ -49,16 +40,10 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
                     <p className="text-sm font-medium">Searching...</p>
                   </div>
                 )}
-                {provider.status === "completed" && provider.price !== undefined && (
-                  <div>
-                    <p className="text-xs text-muted-foreground">From</p>
-                    <p className="text-2xl font-bold text-primary">${provider.price}</p>
-                  </div>
-                )}
-                 {provider.status === "completed" && provider.price === undefined && (
-                  <div className="flex items-center text-muted-foreground">
+                {provider.status === "completed" && (
+                  <div className="flex items-center text-green-600">
                     <CheckCircle className="h-4 w-4 mr-2"/>
-                    <p className="text-sm font-medium">No flights found</p>
+                    <p className="text-sm font-medium">Ready to search</p>
                   </div>
                 )}
                 {provider.status === "error" && (
@@ -69,11 +54,9 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
                 )}
               </div>
               <div className="flex items-center justify-end pt-1 mt-2">
-                  {(provider.status === 'completed' || provider.status === 'error') && (
-                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider)} disabled={!searchParams}>
-                       {provider.status === 'completed' && provider.price !== undefined ? 'View Deal' : 'Visit Site'}
-                     </Button>
-                  )}
+                  <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider)} disabled={!searchParams || provider.status === 'searching'}>
+                    Visit Site
+                  </Button>
               </div>
             </CardContent>
           </Card>

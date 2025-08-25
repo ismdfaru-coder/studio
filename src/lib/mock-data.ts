@@ -1,3 +1,4 @@
+
 import type { Flight, SearchParams } from './types';
 import { CITIES } from './constants';
 
@@ -56,7 +57,6 @@ export const generateMockFlights = (
       },
       duration: getRandomDuration(),
       stops: Math.floor(Math.random() * 3), // 0, 1, or 2 stops
-      price: Math.floor(Math.random() * 800) + 200, // Price between 200 and 1000
     });
   }
 

@@ -36,16 +36,14 @@ export default function Home() {
       setTimeout(() => {
         const mockFlights = generateMockFlights(searchParams, provider.name);
         
-        let minPrice: number | undefined = undefined;
         if (mockFlights.length > 0) {
           allFlights.push(...mockFlights);
           setFlights(prev => [...prev, ...mockFlights]);
-          minPrice = Math.min(...mockFlights.map(f => f.price));
         }
 
         setProviders((prev) =>
           prev.map((p) =>
-            p.name === provider.name ? { ...p, status: "completed", price: minPrice } : p
+            p.name === provider.name ? { ...p, status: "completed" } : p
           )
         );
 

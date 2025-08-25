@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { ArrowUpDown, Plane } from 'lucide-react';
 
-type SortKey = 'price' | 'duration' | 'stops';
+type SortKey = 'duration' | 'stops';
 
 const parseDuration = (duration: string): number => {
     const parts = duration.split(' ');
@@ -29,18 +29,16 @@ interface FlightResultsListProps {
 }
 
 export function FlightResultsList({ flights, searchParams }: FlightResultsListProps) {
-  const [sortBy, setSortBy] = useState<SortKey>('price');
+  const [sortBy, setSortBy] = useState<SortKey>('duration');
 
   const sortedFlights = useMemo(() => {
     return [...flights].sort((a, b) => {
       switch (sortBy) {
-        case 'duration':
-          return parseDuration(a.duration) - parseDuration(b.duration);
         case 'stops':
           return a.stops - b.stops;
-        case 'price':
+        case 'duration':
         default:
-          return a.price - b.price;
+          return parseDuration(a.duration) - parseDuration(b.duration);
       }
     });
   }, [flights, sortBy]);
@@ -64,7 +62,6 @@ export function FlightResultsList({ flights, searchParams }: FlightResultsListPr
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="price">Price (Low to High)</SelectItem>
             <SelectItem value="duration">Duration (Shortest)</SelectItem>
             <SelectItem value="stops">Stops (Fewest)</SelectItem>
           </SelectContent>

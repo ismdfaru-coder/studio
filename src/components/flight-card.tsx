@@ -31,7 +31,7 @@ export function FlightCard({ flight, searchParams }: FlightCardProps) {
   return (
     <Card className="hover:shadow-lg transition-shadow duration-300">
       <CardContent className="p-4 flex flex-col md:flex-row items-center gap-4">
-        <div className="flex items-center gap-4 w-full md:w-1/4">
+        <div className="flex items-center gap-4 w-full md:w-1/3">
           <Image
             src={flight.airlineLogoUrl}
             alt={`${flight.airline} logo`}
@@ -72,10 +72,8 @@ export function FlightCard({ flight, searchParams }: FlightCardProps) {
         
         <Separator orientation="vertical" className="h-16 hidden md:block" />
         
-        <div className="flex flex-col items-center justify-center w-full md:w-1/4 text-center md:text-right mt-4 md:mt-0">
-          <p className="text-3xl font-bold text-primary">${flight.price}</p>
-          <p className="text-sm text-muted-foreground">per passenger</p>
-          <Button className="mt-2 w-full md:w-auto" size="sm" onClick={handleViewDeal} disabled={!searchParams}>View Deal</Button>
+        <div className="flex flex-col items-center justify-center w-full md:w-auto text-center md:text-right mt-4 md:mt-0">
+          <Button className="w-full md:w-auto" onClick={handleViewDeal} disabled={!searchParams}>View Deal</Button>
         </div>
       </CardContent>
     </Card>

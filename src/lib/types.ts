@@ -1,9 +1,9 @@
+
 export type Provider = {
   name: string;
   logo: React.ComponentType<{ className?: string }>;
   status: 'idle' | 'searching' | 'completed' | 'error';
   url: string;
-  price?: number;
 };
 
 export type Flight = {
@@ -23,7 +23,6 @@ export type Flight = {
   };
   duration: string;
   stops: number;
-  price: number;
 };
 
 export type SearchParams = {
