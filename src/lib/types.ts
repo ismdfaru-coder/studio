@@ -31,5 +31,6 @@ export type SearchParams = {
   departureDate: Date;
   returnDate?: Date;
   passengers: number;
+  cabinClass: 'economy' | 'business';
   query?: string | null;
 };

@@ -13,7 +13,7 @@ export function cn(...inputs: ClassValue[]) {
 export function getProviderUrl(provider: Provider, searchParams: SearchParams): string | null {
     if (!searchParams) return null;
 
-    const { departureCity, destinationCity, departureDate, returnDate, passengers } = searchParams;
+    const { departureCity, destinationCity, departureDate, returnDate, passengers, cabinClass } = searchParams;
     
     // Ensure we have valid data before proceeding
     if (!departureCity || !destinationCity || !departureDate) return provider.url;
@@ -43,6 +43,11 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
                 params.set('tp_adults', passengers.toString());
             }
 
+            if (cabinClass && cabinClass !== 'economy') {
+                 // sc:e for economy, sc:b for business
+                params.set('sc', cabinClass === 'business' ? 'b' : 'e');
+            }
+
             return `${baseUrl}?${params.toString()}`;
         }
 
@@ -55,6 +60,9 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             const url = new URL(baseUrl + path);
             if (passengers > 1) {
                 url.searchParams.append("adults", passengers.toString());
+            }
+            if (cabinClass && cabinClass !== 'economy') {
+                url.searchParams.append("cabin", cabinClass.toUpperCase());
             }
             url.searchParams.append("sort", "bestflight_a");
             return url.toString();
@@ -76,7 +84,10 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             
             params.append('passengers', `adults:${passengers},children:0,infantinlap:N`);
             params.append('mode', 'search');
-            params.append('options', 'cabinclass:economy');
+            
+            let cabinClassParam = 'economy';
+            if (cabinClass === 'business') cabinClassParam = 'business';
+            params.append('options', `cabinclass:${cabinClassParam}`);
 
             return `${baseUrl}?${params.toString()}`;
         }
@@ -98,7 +109,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             url.searchParams.append("adultsv2", passengers.toString());
             url.searchParams.append("childrenv2", "");
             url.searchParams.append("infants", "0");
-            url.searchParams.append("cabinclass", "economy");
+            url.searchParams.append("cabinclass", cabinClass);
             url.searchParams.append("rtn", returnDate ? "1" : "0");
             
             return url.toString();
@@ -107,23 +118,24 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         case "Booking.com": {
              // Generate a clean URL without tracking parameters to avoid "flight expired" issues.
             const baseUrl = new URL(provider.url);
-            baseUrl.pathname = `/flights/${departureCity}.CITY-${destinationCity}.AIRPORT/`;
-            
-            baseUrl.searchParams.append('type', retDate ? 'ROUNDTRIP' : 'ONEWAY');
-            baseUrl.searchParams.append('adults', passengers.toString());
-            baseUrl.searchParams.append('cabinClass', 'ECONOMY');
-            baseUrl.searchParams.append('children', '');
-            baseUrl.searchParams.append('from', `${departureCity}.CITY`);
-            baseUrl.searchParams.append('to', `${destinationCity}.AIRPORT`);
-            baseUrl.searchParams.append('fromLocationName', departureCityInfo.label);
-            baseUrl.searchParams.append('toLocationName', destinationCityInfo.label);
-            baseUrl.searchParams.append('depart', departDate);
-            if (retDate) {
-                baseUrl.searchParams.append('return', retDate);
-            }
-            baseUrl.searchParams.append('sort', 'BEST');
+            let path = `/flights/${departureCity}.CITY-${destinationCity}.AIRPORT/`;
 
-            return baseUrl.toString();
+            const params = new URLSearchParams();
+            params.append('type', retDate ? 'ROUNDTRIP' : 'ONEWAY');
+            params.append('adults', passengers.toString());
+            params.append('cabinClass', cabinClass.toUpperCase());
+            params.append('children', '');
+            params.append('from', `${departureCity}.CITY`);
+            params.append('to', `${destinationCity}.AIRPORT`);
+            params.append('fromLocationName', departureCityInfo.label);
+            params.append('toLocationName', destinationCityInfo.label);
+            params.append('depart', departDate);
+            if (retDate) {
+                params.append('return', retDate);
+            }
+            params.append('sort', 'BEST');
+
+            return `${baseUrl.origin}${path}?${params.toString()}`;
         }
         
         default: {
@@ -135,6 +147,9 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
                 url.searchParams.append("return_date", retDate);
             }
             url.searchParams.append("adults", passengers.toString());
+            if (cabinClass) {
+                url.searchParams.append("cabin", cabinClass);
+            }
             return url.toString();
         }
     }

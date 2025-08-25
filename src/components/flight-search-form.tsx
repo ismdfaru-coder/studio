@@ -31,7 +31,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { VoiceInput } from "@/components/voice-input";
 import type { SearchParams } from "@/lib/types";
-import { CalendarIcon, Users, ArrowRightLeft, Search, LoaderCircle } from "lucide-react";
+import { CalendarIcon, Users, ArrowRightLeft, Search, LoaderCircle, Briefcase } from "lucide-react";
 import { processTravelQuery } from "@/ai/flows/process-travel-query";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
@@ -42,6 +42,7 @@ const formSchema = z.object({
   departureDate: z.date({ required_error: "Departure date is required." }),
   returnDate: z.date().optional(),
   passengers: z.number().min(1).max(10),
+  cabinClass: z.enum(['economy', 'business']),
   query: z.string().optional(),
 });
 
@@ -57,6 +58,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
     resolver: zodResolver(formSchema),
     defaultValues: {
       passengers: 1,
+      cabinClass: 'economy',
       query: "",
     },
   });
@@ -99,7 +101,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
     }, 1000); // Debounce AI processing
 
     return () => clearTimeout(handler);
-  }, [queryValue]);
+  }, [queryValue, form, toast]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
@@ -245,7 +247,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <FormField
+             <FormField
                 control={form.control}
                 name="passengers"
                 render={({ field }) => (
@@ -259,11 +261,35 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
                 </FormItem>
                 )}
             />
+             <FormField
+                control={form.control}
+                name="cabinClass"
+                render={({ field }) => (
+                <FormItem className="md:col-span-1">
+                    <FormLabel>Cabin Class</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <div className="pl-5">
+                                    <SelectValue placeholder="Select class" />
+                                </div>
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="economy">Economy</SelectItem>
+                            <SelectItem value="business">Business</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
             <FormField
                 control={form.control}
                 name="query"
                 render={({ field }) => (
-                    <FormItem className="md:col-span-3">
+                    <FormItem className="md:col-span-2">
                         <FormLabel>AI-Powered Search</FormLabel>
                         <div className="relative">
                             <FormControl>
