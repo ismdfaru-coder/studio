@@ -24,12 +24,20 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
     }
 
   const sortedProviders = [...providers].sort((a, b) => {
+    // Both have completed and have a valid price range
     if (a.status === 'completed' && a.priceRange && b.status === 'completed' && b.priceRange) {
         return a.priceRange.min - b.priceRange.min;
     }
-    if (a.status === 'completed' && a.priceRange) return -1; // a comes first
-    if (b.status === 'completed' && b.priceRange) return 1;  // b comes first
-    return 0; // no change in order
+    // a is completed with price, b is not
+    if (a.status === 'completed' && a.priceRange) return -1;
+    // b is completed with price, a is not
+    if (b.status === 'completed' && b.priceRange) return 1;
+    // a is an error, b is not
+    if (a.status === 'error' && b.status !== 'error') return 1;
+    // b is an error, a is not
+    if (b.status === 'error' && a.status !== 'error') return -1;
+    // no change in order for other cases
+    return 0; 
   });
 
   return (
@@ -67,7 +75,7 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
                {provider.status === "error" && (
                 <div className="flex items-center text-destructive">
                   <XCircle className="h-4 w-4 mr-2"/>
-                  <p className="text-sm font-medium">Error</p>
+                  <p className="text-sm font-medium">Estimate Failed</p>
                 </div>
               )}
               <div className="flex items-center justify-between pt-1 mt-2">

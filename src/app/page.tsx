@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Flight, Provider, SearchParams } from "@/lib/types";
+import type { Provider, SearchParams } from "@/lib/types";
 import { INITIAL_PROVIDERS } from "@/lib/constants";
 import { FlightSearchForm } from "@/components/flight-search-form";
 import { ProviderStatus } from "@/components/provider-status";
@@ -13,7 +13,7 @@ import { estimateFlightPrice } from "@/ai/flows/estimate-flight-price-flow";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function Home() {
-  const [providers, setProviders] = useState<Provider[]>(INITIAL_PROVIDERS);
+  const [providers, setProviders] = useState<Provider[]>(INITIAL_PROVIDERS.map(p => ({ ...p, status: 'idle' })));
   const [isSearching, setIsSearching] = useState(false);
   const [searchCompleted, setSearchCompleted] = useState(false);
   const [currentSearchParams, setCurrentSearchParams] = useState<SearchParams | null>(null);
@@ -33,27 +33,33 @@ export default function Home() {
         destinationCity: searchParams.destinationCity 
       });
 
-      const priceRange = { min: priceEstimate.minPrice, max: priceEstimate.maxPrice };
+      // Ensure priceEstimate and its properties exist before using them
+      if (priceEstimate && typeof priceEstimate.minPrice === 'number' && typeof priceEstimate.maxPrice === 'number') {
+        const priceRange = { min: priceEstimate.minPrice, max: priceEstimate.maxPrice };
 
-      // Simulate providers completing their search
-      let completedProviders = 0;
-      INITIAL_PROVIDERS.forEach((provider, index) => {
-        const delay = Math.random() * 1500 + 500 * index;
-        setTimeout(() => {
-          setProviders((prev) =>
-            prev.map((p) =>
-              p.name === provider.name
-                ? { ...p, status: "completed", priceRange }
-                : p
-            )
-          );
-          completedProviders++;
-          if (completedProviders === INITIAL_PROVIDERS.length) {
-            setIsSearching(false);
-            setSearchCompleted(true);
-          }
-        }, delay);
-      });
+        // Simulate providers completing their search
+        let completedProviders = 0;
+        INITIAL_PROVIDERS.forEach((provider, index) => {
+          const delay = Math.random() * 1500 + 500 * index;
+          setTimeout(() => {
+            setProviders((prev) =>
+              prev.map((p) =>
+                p.name === provider.name
+                  ? { ...p, status: "completed", priceRange }
+                  : p
+              )
+            );
+            completedProviders++;
+            if (completedProviders === INITIAL_PROVIDERS.length) {
+              setIsSearching(false);
+              setSearchCompleted(true);
+            }
+          }, delay);
+        });
+      } else {
+        // Handle cases where the AI doesn't return a valid estimate
+        throw new Error("Invalid price estimate received from AI.");
+      }
 
     } catch (error) {
       console.error("Failed to estimate flight price:", error);
@@ -65,7 +71,7 @@ export default function Home() {
   };
 
   const handleReset = () => {
-    setProviders(INITIAL_PROVIDERS);
+    setProviders(INITIAL_PROVIDERS.map(p => ({ ...p, status: 'idle' })));
     setIsSearching(false);
     setSearchCompleted(false);
     setCurrentSearchParams(null);
@@ -93,12 +99,12 @@ export default function Home() {
             {(isSearching || searchCompleted) && (
               <>
                 <ProviderStatus providers={providers} searchParams={currentSearchParams} />
-                 <div className="flex justify-end">
+                 <div className="flex justify-end mt-4">
                     {searchCompleted && (
                       <Button variant="outline" onClick={handleReset}>New Search</Button>
                     )}
                   </div>
-                <Alert>
+                <Alert className="mt-4">
                   <Info className="h-4 w-4" />
                   <AlertTitle>Price Estimation</AlertTitle>
                   <AlertDescription>
