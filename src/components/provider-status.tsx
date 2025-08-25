@@ -24,9 +24,12 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
     }
 
   const sortedProviders = [...providers].sort((a, b) => {
-    if (a.status !== 'completed' || !a.priceRange) return 1;
-    if (b.status !== 'completed' || !b.priceRange) return -1;
-    return a.priceRange.min - b.priceRange.min;
+    if (a.status === 'completed' && a.priceRange && b.status === 'completed' && b.priceRange) {
+        return a.priceRange.min - b.priceRange.min;
+    }
+    if (a.status === 'completed' && a.priceRange) return -1; // a comes first
+    if (b.status === 'completed' && b.priceRange) return 1;  // b comes first
+    return 0; // no change in order
   });
 
   return (
