@@ -30,20 +30,20 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
     switch (provider.name) {
         case "Google Flights": {
-            const url = new URL('https://www.google.com/travel/flights/search');
-            url.searchParams.append('hl', 'en');
-            
-            let flightsParam = `f:${departureCity};t:${destinationCity};d:${departDate}`;
+            const baseUrl = 'https://www.google.com/travel/flights';
+            let q = `Flights to ${destinationCity} from ${departureCity} on ${departDate}`;
             if (retDate) {
-              flightsParam = `f:${departureCity};t:${destinationCity};d:${departDate};r:${retDate}`;
+                q += ` through ${retDate}`;
             }
-            url.searchParams.set('q', flightsParam);
 
+            const params = new URLSearchParams();
+            params.set('q', q);
+            
             if (passengers > 1) {
-              url.searchParams.set('tp_adults', passengers.toString());
+                params.set('tp_adults', passengers.toString());
             }
 
-            return url.toString();
+            return `${baseUrl}?${params.toString()}`;
         }
 
         case "Kayak": {
@@ -96,7 +96,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             url.searchParams.append("adults", passengers.toString());
             url.searchParams.append("children", "0");
             url.searchParams.append("adultsv2", passengers.toString());
-            url.searchParams.append("childrenv2", "");
+            url.search_params.append("childrenv2", "");
             url.searchParams.append("infants", "0");
             url.searchParams.append("cabinclass", "economy");
             url.searchParams.append("rtn", returnDate ? "1" : "0");
@@ -105,16 +105,14 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Booking.com": {
-            const fromCode = `${departureCityInfo.value}.CITY`;
-            const toCode = `${destinationCityInfo.value}.AIRPORT`;
             const baseUrl = new URL(provider.url);
-            baseUrl.pathname = `/flights/${fromCode}-${toCode}/`;
+            baseUrl.pathname = `/flights/${departureCity}.CITY-${destinationCity}.AIRPORT/`;
             
             baseUrl.searchParams.append('type', retDate ? 'ROUNDTRIP' : 'ONEWAY');
             baseUrl.searchParams.append('adults', passengers.toString());
             baseUrl.searchParams.append('cabinClass', 'ECONOMY');
-            baseUrl.searchParams.append('from', fromCode);
-            baseUrl.searchParams.append('to', toCode);
+            baseUrl.searchParams.append('from', `${departureCity}.CITY`);
+            baseUrl.searchParams.append('to', `${destinationCity}.AIRPORT`);
             baseUrl.searchParams.append('fromLocationName', departureCityInfo.label);
             baseUrl.searchParams.append('toLocationName', destinationCityInfo.label);
             baseUrl.searchParams.append('depart', departDate);
@@ -122,6 +120,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
                 baseUrl.searchParams.append('return', retDate);
             }
             baseUrl.searchParams.append('sort', 'BEST');
+
             return baseUrl.toString();
         }
         
