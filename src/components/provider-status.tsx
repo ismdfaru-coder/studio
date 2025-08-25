@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Provider, SearchParams } from "@/lib/types";
@@ -6,7 +7,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
-import { CITIES } from "@/lib/constants";
 
 type ProviderStatusProps = {
   providers: Provider[];
@@ -23,7 +23,9 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
 
         params.append("from", departureCity);
         params.append("to", destinationCity);
-        params.append("depart", format(departureDate, 'yyyy-MM-dd'));
+        if (departureDate) {
+            params.append("depart", format(departureDate, 'yyyy-MM-dd'));
+        }
         if (returnDate) {
             params.append("return", format(returnDate, 'yyyy-MM-dd'));
         }
@@ -33,6 +35,8 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
     }
 
   const sortedProviders = [...providers].sort((a, b) => {
+    if (a.status !== 'completed') return 1;
+    if (b.status !== 'completed') return -1;
     if (a.bestPrice === null) return 1;
     if (b.bestPrice === null) return -1;
     return a.bestPrice - b.bestPrice;
@@ -85,7 +89,7 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
                     </p>
                   </div>
                   {provider.status === 'completed' && provider.bestPrice && (
-                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider.url)}>Select</Button>
+                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider.url)} disabled={!searchParams}>Select</Button>
                   )}
               </div>
             </CardContent>

@@ -1,13 +1,44 @@
+
 "use client";
 
 import Image from "next/image";
-import type { Flight } from "@/lib/types";
+import type { Flight, SearchParams } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ArrowRight, Clock } from "lucide-react";
+import { format } from "date-fns";
+import { INITIAL_PROVIDERS } from "@/lib/constants";
 
-export function FlightCard({ flight }: { flight: Flight }) {
+interface FlightCardProps {
+    flight: Flight;
+    searchParams: SearchParams | null;
+}
+
+export function FlightCard({ flight, searchParams }: FlightCardProps) {
+    const handleViewDeal = () => {
+        if (!searchParams) return;
+    
+        const provider = INITIAL_PROVIDERS.find(p => p.name === flight.provider);
+        if (!provider) return;
+
+        const { departureCity, destinationCity, departureDate, returnDate, passengers } = searchParams;
+        const url = new URL(provider.url);
+        const params = new URLSearchParams();
+
+        params.append("from", departureCity);
+        params.append("to", destinationCity);
+        if (departureDate) {
+            params.append("depart", format(departureDate, 'yyyy-MM-dd'));
+        }
+        if (returnDate) {
+            params.append("return", format(returnDate, 'yyyy-MM-dd'));
+        }
+        params.append("passengers", passengers.toString());
+        
+        window.open(`${url.toString()}?${params.toString()}`, '_blank');
+    }
+
   return (
     <Card className="hover:shadow-lg transition-shadow duration-300">
       <CardContent className="p-4 flex flex-col md:flex-row items-center gap-4">
@@ -55,7 +86,7 @@ export function FlightCard({ flight }: { flight: Flight }) {
         <div className="flex flex-col items-center justify-center w-full md:w-1/4 text-center md:text-right mt-4 md:mt-0">
           <p className="text-3xl font-bold text-primary">${flight.price}</p>
           <p className="text-sm text-muted-foreground">per passenger</p>
-          <Button className="mt-2 w-full md:w-auto" size="sm">View Deal</Button>
+          <Button className="mt-2 w-full md:w-auto" size="sm" onClick={handleViewDeal} disabled={!searchParams}>View Deal</Button>
         </div>
       </CardContent>
     </Card>

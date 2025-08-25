@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
-import type { Flight } from '@/lib/types';
+import type { Flight, SearchParams } from '@/lib/types';
 import { FlightCard } from './flight-card';
 import { Button } from './ui/button';
 import {
@@ -22,7 +23,12 @@ const parseDuration = (duration: string): number => {
     return hours * 60 + minutes;
 }
 
-export function FlightResultsList({ flights }: { flights: Flight[] }) {
+interface FlightResultsListProps {
+    flights: Flight[];
+    searchParams: SearchParams | null;
+}
+
+export function FlightResultsList({ flights, searchParams }: FlightResultsListProps) {
   const [sortBy, setSortBy] = useState<SortKey>('price');
 
   const sortedFlights = useMemo(() => {
@@ -66,7 +72,7 @@ export function FlightResultsList({ flights }: { flights: Flight[] }) {
       </div>
       <div className="space-y-4">
         {sortedFlights.map((flight) => (
-          <FlightCard key={flight.id} flight={flight} />
+          <FlightCard key={flight.id} flight={flight} searchParams={searchParams} />
         ))}
       </div>
     </div>

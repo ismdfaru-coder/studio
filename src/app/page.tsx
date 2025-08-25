@@ -99,7 +99,7 @@ export default function Home() {
                         <Skeleton className="h-24 w-full" />
                       </div>
                   ) : (
-                    <FlightResultsList flights={flights} />
+                    <FlightResultsList flights={flights} searchParams={currentSearchParams} />
                   )}
                 </div>
               </>
