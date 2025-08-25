@@ -6,8 +6,8 @@ import type { Flight, SearchParams } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { ArrowRight, Clock } from "lucide-react";
-import { format } from "date-fns";
+import { ArrowRight } from "lucide-react";
+import { getProviderUrl } from "@/lib/utils";
 import { INITIAL_PROVIDERS } from "@/lib/constants";
 
 interface FlightCardProps {
@@ -22,34 +22,10 @@ export function FlightCard({ flight, searchParams }: FlightCardProps) {
         const provider = INITIAL_PROVIDERS.find(p => p.name === flight.provider);
         if (!provider) return;
 
-        const { departureCity, destinationCity, departureDate, returnDate, passengers } = searchParams;
-        const url = new URL(provider.url);
-        const params = new URLSearchParams();
-
-        if (provider.name === "Google Flights") {
-             const departDate = departureDate ? format(departureDate, 'yyyy-MM-dd') : '';
-             const retDate = returnDate ? format(returnDate, 'yyyy-MM-dd') : '';
-             const url = `https://www.google.com/flights#flt=${departureCity}.${destinationCity}.${departDate}*${destinationCity}.${departureCity}.${retDate};c:USD;e:1;sd:1;t:f;tt:o`;
-             window.open(url, '_blank');
-             return;
-        } else if (provider.name === "Kayak") {
-            params.append("origin", departureCity);
-            params.append("destination", destinationCity);
-        } else {
-            params.append("from", departureCity);
-            params.append("to", destinationCity);
+        const url = getProviderUrl(provider, searchParams);
+        if (url) {
+            window.open(url, '_blank');
         }
-
-        if (departureDate) {
-            params.append("depart_date", format(departureDate, 'yyyy-MM-dd'));
-        }
-        if (returnDate) {
-            params.append("return_date", format(returnDate, 'yyyy-MM-dd'));
-        }
-        params.append("adults", passengers.toString());
-        
-        url.search = params.toString();
-        window.open(url.toString(), '_blank');
     }
 
   return (

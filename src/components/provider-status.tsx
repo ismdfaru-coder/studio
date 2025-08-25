@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, CheckCircle, XCircle } from "lucide-react";
-import { format } from "date-fns";
+import { getProviderUrl } from "@/lib/utils";
 
 type ProviderStatusProps = {
   providers: Provider[];
@@ -17,36 +17,10 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
     const handleSelectProvider = (provider: Provider) => {
         if (!searchParams) return;
 
-        const { departureCity, destinationCity, departureDate, returnDate, passengers } = searchParams;
-        const url = new URL(provider.url);
-        const params = new URLSearchParams();
-
-        // This is a generic mapping. Each provider might have different query param names.
-        // This is a best-effort attempt.
-        if (provider.name === "Google Flights") {
-             const departDate = departureDate ? format(departureDate, 'yyyy-MM-dd') : '';
-             const retDate = returnDate ? format(returnDate, 'yyyy-MM-dd') : '';
-             const url = `https://www.google.com/flights#flt=${departureCity}.${destinationCity}.${departDate}*${destinationCity}.${departureCity}.${retDate};c:USD;e:1;sd:1;t:f;tt:o`;
-             window.open(url, '_blank');
-             return;
-        } else if (provider.name === "Kayak") {
-            params.append("origin", departureCity);
-            params.append("destination", destinationCity);
-        } else {
-            params.append("from", departureCity);
-            params.append("to", destinationCity);
+        const url = getProviderUrl(provider, searchParams);
+        if (url) {
+            window.open(url, '_blank');
         }
-
-        if (departureDate) {
-            params.append("depart_date", format(departureDate, 'yyyy-MM-dd'));
-        }
-        if (returnDate) {
-            params.append("return_date", format(returnDate, 'yyyy-MM-dd'));
-        }
-        params.append("adults", passengers.toString());
-        
-        url.search = params.toString();
-        window.open(url.toString(), '_blank');
     }
 
   const sortedProviders = [...providers].sort((a, b) => {

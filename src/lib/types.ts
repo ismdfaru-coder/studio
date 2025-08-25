@@ -32,5 +32,5 @@ export type SearchParams = {
   departureDate: Date;
   returnDate?: Date;
   passengers: number;
-  query: string;
+  query?: string | null;
 };
