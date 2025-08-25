@@ -4,58 +4,68 @@
 import { useState } from "react";
 import type { Flight, Provider, SearchParams } from "@/lib/types";
 import { INITIAL_PROVIDERS } from "@/lib/constants";
-import { generateMockFlights } from "@/lib/mock-data";
 import { FlightSearchForm } from "@/components/flight-search-form";
 import { ProviderStatus } from "@/components/provider-status";
-import { FlightResultsList } from "@/components/flight-results-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlaneTakeoff } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PlaneTakeoff, Info } from "lucide-react";
+import { estimateFlightPrice } from "@/ai/flows/estimate-flight-price-flow";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function Home() {
   const [providers, setProviders] = useState<Provider[]>(INITIAL_PROVIDERS);
-  const [flights, setFlights] = useState<Flight[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchCompleted, setSearchCompleted] = useState(false);
   const [currentSearchParams, setCurrentSearchParams] = useState<SearchParams | null>(null);
 
-  const handleSearch = (searchParams: SearchParams) => {
+  const handleSearch = async (searchParams: SearchParams) => {
     setIsSearching(true);
     setSearchCompleted(false);
-    setFlights([]);
     setCurrentSearchParams(searchParams);
-    setProviders(INITIAL_PROVIDERS.map((p) => ({ ...p, status: "searching" })));
+    
+    // Reset providers to searching state
+    setProviders(INITIAL_PROVIDERS.map((p) => ({ ...p, status: "searching", priceRange: null })));
 
-    let completedProviders = 0;
+    try {
+      // Get the estimated price range from the new AI flow
+      const priceEstimate = await estimateFlightPrice({ 
+        departureCity: searchParams.departureCity, 
+        destinationCity: searchParams.destinationCity 
+      });
 
-    INITIAL_PROVIDERS.forEach((provider) => {
-      const delay = Math.random() * 2500 + 500;
-      setTimeout(() => {
-        const newFlights = generateMockFlights(searchParams, provider.name);
-        const bestPrice = newFlights.length > 0 ? Math.min(...newFlights.map((f) => f.price)) : null;
+      const priceRange = { min: priceEstimate.minPrice, max: priceEstimate.maxPrice };
 
-        setFlights((prev) => [...prev, ...newFlights]);
-        setProviders((prev) =>
-          prev.map((p) =>
-            p.name === provider.name
-              ? { ...p, status: "completed", bestPrice }
-              : p
-          )
-        );
+      // Simulate providers completing their search
+      let completedProviders = 0;
+      INITIAL_PROVIDERS.forEach((provider, index) => {
+        const delay = Math.random() * 1500 + 500 * index;
+        setTimeout(() => {
+          setProviders((prev) =>
+            prev.map((p) =>
+              p.name === provider.name
+                ? { ...p, status: "completed", priceRange }
+                : p
+            )
+          );
+          completedProviders++;
+          if (completedProviders === INITIAL_PROVIDERS.length) {
+            setIsSearching(false);
+            setSearchCompleted(true);
+          }
+        }, delay);
+      });
 
-        completedProviders++;
-        if (completedProviders === INITIAL_PROVIDERS.length) {
-          setIsSearching(false);
-          setSearchCompleted(true);
-        }
-      }, delay);
-    });
+    } catch (error) {
+      console.error("Failed to estimate flight price:", error);
+      setIsSearching(false);
+      setSearchCompleted(true);
+      // Set providers to an error state
+      setProviders(prev => prev.map(p => ({...p, status: 'error', priceRange: null})));
+    }
   };
 
   const handleReset = () => {
     setProviders(INITIAL_PROVIDERS);
-    setFlights([]);
     setIsSearching(false);
     setSearchCompleted(false);
     setCurrentSearchParams(null);
@@ -83,25 +93,18 @@ export default function Home() {
             {(isSearching || searchCompleted) && (
               <>
                 <ProviderStatus providers={providers} searchParams={currentSearchParams} />
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-2xl font-bold tracking-tight">
-                      Flight Results
-                    </h2>
+                 <div className="flex justify-end">
                     {searchCompleted && (
                       <Button variant="outline" onClick={handleReset}>New Search</Button>
                     )}
                   </div>
-                  {isSearching && flights.length === 0 ? (
-                     <div className="space-y-4">
-                        <Skeleton className="h-24 w-full" />
-                        <Skeleton className="h-24 w-full" />
-                        <Skeleton className="h-24 w-full" />
-                      </div>
-                  ) : (
-                    <FlightResultsList flights={flights} searchParams={currentSearchParams} />
-                  )}
-                </div>
+                <Alert>
+                  <Info className="h-4 w-4" />
+                  <AlertTitle>Price Estimation</AlertTitle>
+                  <AlertDescription>
+                    Prices shown are AI-powered estimates for a round trip ticket per passenger. Click "Select" to see real-time availability and final pricing on the provider's website.
+                  </AlertDescription>
+                </Alert>
               </>
             )}
           </div>

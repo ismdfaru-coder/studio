@@ -12,7 +12,7 @@ import {
   AirFranceLogo
 } from '@/components/provider-logos';
 
-export const INITIAL_PROVIDERS: Omit<Provider, 'status' | 'bestPrice'>[] = [
+export const INITIAL_PROVIDERS: Omit<Provider, 'status' | 'priceRange'>[] = [
   { name: "Expedia", logo: ExpediaLogo, url: "https://www.expedia.com/flights" },
   { name: "Kayak", logo: KayakLogo, url: "https://www.kayak.com/flights" },
   { name: "Skyscanner", logo: SkyscannerLogo, url: "https://www.skyscanner.com/flights" },
@@ -23,7 +23,7 @@ export const INITIAL_PROVIDERS: Omit<Provider, 'status' | 'bestPrice'>[] = [
   { name: "Qatar Airways", logo: QatarAirwaysLogo, url: "https://www.qatarairways.com/en-us/homepage.html" },
   { name: "Lufthansa", logo: LufthansaLogo, url: "https://www.lufthansa.com/us/en/flights" },
   { name: "Air France", logo: AirFranceLogo, url: "https://wwws.airfrance.us/" },
-].map(p => ({ ...p, status: 'idle', bestPrice: null }));
+].map(p => ({ ...p, status: 'idle', priceRange: null }));
 
 export const CITIES = [
   { value: "NYC", label: "New York" },
@@ -36,4 +36,6 @@ export const CITIES = [
   { value: "SIN", label: "Singapore" },
   { value: "SYD", label: "Sydney" },
   { value: "BER", label: "Berlin" },
+  { value: "GLA", label: "Glasgow" },
+  { value: "MAA", label: "Chennai" },
 ];

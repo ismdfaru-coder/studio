@@ -24,11 +24,9 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
     }
 
   const sortedProviders = [...providers].sort((a, b) => {
-    if (a.status !== 'completed') return 1;
-    if (b.status !== 'completed') return -1;
-    if (a.bestPrice === null) return 1;
-    if (b.bestPrice === null) return -1;
-    return a.bestPrice - b.bestPrice;
+    if (a.status !== 'completed' || !a.priceRange) return 1;
+    if (b.status !== 'completed' || !b.priceRange) return -1;
+    return a.priceRange.min - b.priceRange.min;
   });
 
   return (
@@ -50,10 +48,10 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
               )}
               {provider.status === "completed" && (
                 <>
-                  {provider.bestPrice ? (
+                  {provider.priceRange ? (
                     <>
-                      <div className="text-2xl font-bold text-primary">${provider.bestPrice}</div>
-                      <p className="text-xs text-muted-foreground">Best price found</p>
+                      <div className="text-2xl font-bold text-primary">${provider.priceRange.min} - ${provider.priceRange.max}</div>
+                      <p className="text-xs text-muted-foreground">Estimated range</p>
                     </>
                   ) : (
                     <>
@@ -73,11 +71,12 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
                   <div className="flex items-center">
                     {provider.status === 'searching' && <LoaderCircle className="h-4 w-4 text-muted-foreground animate-spin"/>}
                     {provider.status === 'completed' && <CheckCircle className="h-4 w-4 text-green-500"/>}
+                     {provider.status === 'error' && <XCircle className="h-4 w-4 text-destructive"/>}
                     <p className="text-xs text-muted-foreground ml-2">
                         {provider.status.charAt(0).toUpperCase() + provider.status.slice(1)}
                     </p>
                   </div>
-                  {provider.status === 'completed' && provider.bestPrice && (
+                  {provider.status === 'completed' && provider.priceRange && (
                      <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider)} disabled={!searchParams}>Select</Button>
                   )}
               </div>

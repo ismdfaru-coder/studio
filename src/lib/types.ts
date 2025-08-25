@@ -2,7 +2,7 @@ export type Provider = {
   name: string;
   logo: React.ComponentType<{ className?: string }>;
   status: 'idle' | 'searching' | 'completed' | 'error';
-  bestPrice: number | null;
+  priceRange: { min: number; max: number } | null;
   url: string;
 };
 
