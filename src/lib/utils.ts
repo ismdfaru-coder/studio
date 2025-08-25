@@ -52,17 +52,18 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Kayak": {
-            const baseUrl = 'https://www.kayak.com';
-            let path = `/flights/${departureCity}-${destinationCity}/${departDate}`;
+            let path = `https://www.kayak.com/flights/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
                 path += `/${retDate}`;
             }
-            const url = new URL(baseUrl + path);
+
+            const url = new URL(path);
+            
             if (passengers > 1) {
                 url.searchParams.append("adults", passengers.toString());
             }
             if (cabinClass && cabinClass !== 'economy') {
-                url.searchParams.append("cabin", cabinClass.toUpperCase());
+                url.searchParams.append("cabin", cabinClass);
             }
             url.searchParams.append("sort", "bestflight_a");
             return url.toString();
