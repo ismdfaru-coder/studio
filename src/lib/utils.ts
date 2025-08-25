@@ -1,3 +1,4 @@
+
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import type { Provider, SearchParams } from './types';
@@ -113,7 +114,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             baseUrl.searchParams.append('adults', passengers.toString());
             baseUrl.searchParams.append('cabinClass', 'ECONOMY');
             baseUrl.searchParams.append('from', fromCode);
-            baseUrl.search_params.append('to', toCode);
+            baseUrl.searchParams.append('to', toCode);
             baseUrl.searchParams.append('fromLocationName', departureCityInfo.label);
             baseUrl.searchParams.append('toLocationName', destinationCityInfo.label);
             baseUrl.searchParams.append('depart', departDate);
