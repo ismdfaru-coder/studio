@@ -34,10 +34,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             if(retDate) {
                 flightsParam += `*f=${destinationCity};t=${departureCity};d=${retDate}`
             }
-            // The tfs parameter seems to be the new way Google handles this.
-            const tfs = `CBwQAhoeEgoyMDI1LTA4LTI2agcIARIDR0xBcgcIARIDTUFBGh4SCjIwMjUtMDgtMzFqBwgBEgNNQUFyBwgBEgNHTEFAAUgBcAGCAQsI____________AZgBAQ`;
-            
-            url.searchParams.append('tfs', tfs);
+            url.searchParams.append('flights', flightsParam);
             url.searchParams.append('hl', 'en');
             url.searchParams.append('curr', 'USD');
             url.searchParams.append('passengers', `adults=${passengers}`);
@@ -51,7 +48,9 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
                 path += `/${retDate}`;
             }
             const url = new URL(baseUrl + path);
-            url.searchParams.append("adults", passengers.toString());
+            if (passengers > 1) {
+                url.searchParams.append("adults", passengers.toString());
+            }
             url.searchParams.append("sort", "bestflight_a");
             return url.toString();
         }
@@ -62,48 +61,37 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             
             params.append('trip', returnDate ? 'roundtrip' : 'oneway');
             
-            const departDateExpedia = format(departureDate, 'yyyy-MM-dd');
-            params.append('d1', departDateExpedia);
-
             const leg1 = `from:${departureCityInfo.label} (${departureCityInfo.value}),to:${destinationCityInfo.label} (${destinationCityInfo.value}),departure:${format(departureDate, 'MM/dd/yyyy')}TANYT`;
             params.append('leg1', leg1);
 
             if (returnDate) {
-                const returnDateExpedia = format(returnDate, 'yyyy-MM-dd');
                 const leg2 = `from:${destinationCityInfo.label} (${destinationCityInfo.value}),to:${departureCityInfo.label} (${departureCityInfo.value}),departure:${format(returnDate, 'MM/dd/yyyy')}TANYT`;
                 params.append('leg2', leg2);
-                params.append('d2', returnDateExpedia);
             }
             
             params.append('passengers', `adults:${passengers},children:0,infantinlap:N`);
             params.append('mode', 'search');
             params.append('options', 'cabinclass:economy');
 
-
             return `${baseUrl}?${params.toString()}`;
         }
 
         case "Skyscanner": {
             const departMonthDay = format(departureDate, 'yyMMdd');
-            const returnMonthDay = returnDate ? format(returnDate, 'yyMMdd') : '';
-            const url = new URL(provider.url);
             let path = `/transport/flights/${departureCity.toLowerCase()}/${destinationCity.toLowerCase()}/${departMonthDay}`;
-            if (returnMonthDay) {
+            
+            if (returnDate) {
+                const returnMonthDay = format(returnDate, 'yyMMdd');
                 path += `/${returnMonthDay}`;
             }
+
+            const url = new URL(provider.url);
             url.pathname = path;
+
             url.searchParams.append("adults", passengers.toString());
-            url.searchParams.append("adultsv2", passengers.toString());
             url.searchParams.append("cabinclass", "economy");
-            url.searchParams.append("children", "0");
-            url.searchParams.append("childrenv2", "");
-            url.searchParams.append("inboundaltsenabled", "false");
-            url.searchParams.append("infants", "0");
-            url.searchParams.append("market", "UK");
-            url.searchParams.append("outboundaltsenabled", "false");
-            url.searchParams.append("preferdirects", "false");
-            url.searchParams.append("ref", "home");
             url.searchParams.append("rtn", returnDate ? "1" : "0");
+            
             return url.toString();
         }
         
