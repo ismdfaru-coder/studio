@@ -67,11 +67,6 @@ export function FlightResultsList({ flights, searchParams }: FlightResultsListPr
           </SelectContent>
         </Select>
       </div>
-      <div className="space-y-4">
-        {sortedFlights.map((flight) => (
-          <FlightCard key={flight.id} flight={flight} searchParams={searchParams} />
-        ))}
-      </div>
     </div>
   );
 }
