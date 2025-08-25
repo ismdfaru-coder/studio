@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { CITIES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { VoiceInput } from "@/components/voice-input";
 import type { SearchParams } from "@/lib/types";
 import { CalendarIcon, Users, ArrowRightLeft, Search, LoaderCircle } from "lucide-react";
+import { processTravelQuery } from "@/ai/flows/process-travel-query";
+import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
 
 const formSchema = z.object({
   departureCity: z.string().min(1, "Departure city is required."),
@@ -48,6 +51,8 @@ type FlightSearchFormProps = {
 };
 
 export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProps) {
+  const { toast } = useToast();
+  const [isProcessingAi, setIsProcessingAi] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -56,12 +61,53 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
     },
   });
 
+  const queryValue = form.watch("query");
+
+  useEffect(() => {
+    const processQuery = async () => {
+      if (queryValue && queryValue.length > 5) { // Basic check to avoid firing on every keystroke
+        setIsProcessingAi(true);
+        try {
+            const result = await processTravelQuery({ query: queryValue });
+            
+            if (result.departureCity) form.setValue('departureCity', result.departureCity, { shouldValidate: true });
+            if (result.destinationCity) form.setValue('destinationCity', result.destinationCity, { shouldValidate: true });
+            if (result.departureDate) form.setValue('departureDate', parseISO(result.departureDate), { shouldValidate: true });
+            if (result.returnDate) form.setValue('returnDate', parseISO(result.returnDate), { shouldValidate: true });
+            if (result.passengers) form.setValue('passengers', result.passengers, { shouldValidate: true });
+            
+            // Check if all required fields are now populated by the AI
+            const { departureCity, destinationCity, departureDate } = form.getValues();
+            if (departureCity && destinationCity && departureDate) {
+              toast({ title: "AI Search Complete", description: "Your travel plan is ready. Starting search..." });
+              form.handleSubmit(onSubmit)();
+            } else {
+               toast({ title: "AI Search Updated", description: "We've filled in what we could. Please complete the form." });
+            }
+
+        } catch (error) {
+            console.error("AI query processing failed", error);
+            toast({ variant: 'destructive', title: "AI Error", description: "Could not process your travel query." });
+        } finally {
+            setIsProcessingAi(false);
+        }
+      }
+    };
+    
+    const handler = setTimeout(() => {
+        processQuery();
+    }, 1000); // Debounce AI processing
+
+    return () => clearTimeout(handler);
+  }, [queryValue]);
+
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     onSearch(values);
   }
 
   const handleVoiceInput = (text: string) => {
-    form.setValue("query", text);
+    form.setValue("query", text, { shouldValidate: true });
   };
   
   return (
@@ -74,7 +120,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
             render={({ field }) => (
               <FormItem className="lg:col-span-1">
                 <FormLabel>From</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select departure" />
@@ -99,7 +145,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
             render={({ field }) => (
               <FormItem className="lg:col-span-1">
                 <FormLabel>To</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select destination" />
@@ -207,7 +253,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
                     <FormLabel>Passengers</FormLabel>
                     <div className="relative">
                         <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} className="pl-9" min={1} max={10} />
+                        <Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value) || 1)} value={field.value} className="pl-9" min={1} max={10} />
                     </div>
                     <FormMessage />
                 </FormItem>
@@ -223,16 +269,16 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
                             <FormControl>
                                 <Input placeholder="Or... tell us your travel plans (e.g., 'weekend trip to Paris next month for 2 people')" {...field} />
                             </FormControl>
-                            <VoiceInput onTextReceived={handleVoiceInput} disabled={isSearching} />
+                            <VoiceInput onTextReceived={handleVoiceInput} disabled={isSearching || isProcessingAi} />
                         </div>
                     </FormItem>
                 )}
             />
         </div>
         <div className="flex justify-end">
-            <Button type="submit" size="lg" disabled={isSearching}>
-              {isSearching ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-              {isSearching ? 'Searching...' : 'Search Flights'}
+            <Button type="submit" size="lg" disabled={isSearching || isProcessingAi}>
+              {(isSearching || isProcessingAi) ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+              {isSearching ? 'Searching...' : (isProcessingAi ? 'AI is thinking...' : 'Search Flights')}
             </Button>
         </div>
       </form>
