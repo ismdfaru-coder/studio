@@ -13,45 +13,64 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
     const { departureCity, destinationCity, departureDate, returnDate, passengers } = searchParams;
     
+    // Ensure we have valid data before proceeding
+    if (!departureCity || !destinationCity || !departureDate) return provider.url;
+
     const departDate = format(departureDate, 'yyyy-MM-dd');
     const retDate = returnDate ? format(returnDate, 'yyyy-MM-dd') : '';
 
     switch (provider.name) {
         case "Google Flights":
-            return `https://www.google.com/flights#flt=${departureCity}.${destinationCity}.${departDate}*${destinationCity}.${departureCity}.${retDate};c:USD;e:1;p:${passengers};sd:1;t:f`;
+            // Google Flights uses a specific matrix-based URL format
+            const googleUrl = new URL(provider.url);
+            googleUrl.hash = `flt=${departureCity}.${destinationCity}.${departDate}${returnDate ? `*${destinationCity}.${departureCity}.${retDate}` : ''};c:USD;e:1;p:${passengers};sd:1;t:f`;
+            return googleUrl.toString();
+
         case "Kayak": {
+            // Kayak uses a path-based structure with query params
             const url = new URL(provider.url);
             url.pathname += `/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
                 url.pathname += `/${retDate}`;
             }
+            url.searchParams.append("adults", passengers.toString());
             url.searchParams.append("sort", "price_a");
             return url.toString();
         }
+
         case "Expedia": {
+             // Expedia has a complex URL structure. This is a common pattern.
              const url = new URL(provider.url);
-             const path = `/Flights-From-${departureCity}-To-${destinationCity}.thtml`;
-             const params = new URLSearchParams({
-                 "f-num-adults": passengers.toString(),
-                 "d1": departDate,
-             });
+             url.searchParams.append("leg1", `from:${departureCity},to:${destinationCity},departure:${departDate}TANYT`);
              if (retDate) {
-                 params.append("d2", retDate);
+                url.searchParams.append("leg2", `from:${destinationCity},to:${departureCity},departure:${retDate}TANYT`);
              }
-             return `${url.origin}${path}?${params.toString()}`;
+             url.searchParams.append("passengers", `adults:${passengers}`);
+             url.searchParams.append("mode", "search");
+             return url.toString();
         }
-        // A generic fallback for other providers
+
+        case "Skyscanner": {
+            // Skyscanner uses a path-based structure with date formats MMDD
+            const departMonthDay = format(departureDate, 'yyMMdd');
+            const returnMonthDay = returnDate ? format(returnDate, 'yyMMdd') : '';
+            const url = new URL(provider.url);
+            url.pathname += `/${departureCity}/${destinationCity}/${departMonthDay}/${returnMonthDay}/`;
+            url.searchParams.append("adults", passengers.toString());
+            url.searchParams.append("ch", "true");
+            return url.toString();
+        }
+        
+        // A generic fallback for other providers that might use standard params
         default: {
             const url = new URL(provider.url);
-            const params = new URLSearchParams();
-            params.append("from", departureCity);
-            params.append("to", destinationCity);
-            params.append("depart_date", departDate);
+            url.searchParams.append("from", departureCity);
+            url.searchParams.append("to", destinationCity);
+            url.searchParams.append("depart_date", departDate);
             if (retDate) {
-                params.append("return_date", retDate);
+                url.searchParams.append("return_date", retDate);
             }
-            params.append("adults", passengers.toString());
-            url.search = params.toString();
+            url.searchParams.append("adults", passengers.toString());
             return url.toString();
         }
     }
