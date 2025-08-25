@@ -3,7 +3,6 @@
 
 import type { Provider, SearchParams } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, CheckCircle, XCircle } from "lucide-react";
 import { getProviderUrl } from "@/lib/utils";
@@ -26,6 +25,9 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
   const sortedProviders = [...providers].sort((a, b) => {
     if (a.status === 'error' && b.status !== 'error') return 1;
     if (b.status === 'error' && a.status !== 'error') return -1;
+    if (a.price === undefined && b.price !== undefined) return 1;
+    if (a.price !== undefined && b.price === undefined) return -1;
+    if (a.price !== undefined && b.price !== undefined) return a.price - b.price;
     return 0; 
   });
 
@@ -40,32 +42,37 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
               <provider.logo className="h-6 w-6 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              {provider.status === "searching" && (
-                <Skeleton className="h-10 w-full" />
-              )}
-              {provider.status === "completed" && (
-                <div className="flex items-center text-green-500">
-                  <CheckCircle className="h-4 w-4 mr-2"/>
-                  <p className="text-sm font-medium">Finished</p>
-                </div>
-              )}
-               {provider.status === "error" && (
-                <div className="flex items-center text-destructive">
-                  <XCircle className="h-4 w-4 mr-2"/>
-                  <p className="text-sm font-medium">Error</p>
-                </div>
-              )}
-              <div className="flex items-center justify-between pt-1 mt-2">
-                  <div className="flex items-center">
-                    {provider.status === 'searching' && <LoaderCircle className="h-4 w-4 text-muted-foreground animate-spin"/>}
-                    {provider.status === 'completed' && <CheckCircle className="h-4 w-4 text-green-500"/>}
-                     {provider.status === 'error' && <XCircle className="h-4 w-4 text-destructive"/>}
-                    <p className="text-xs text-muted-foreground ml-2">
-                        {provider.status.charAt(0).toUpperCase() + provider.status.slice(1)}
-                    </p>
+              <div className="flex flex-col h-16 justify-center">
+                {provider.status === "searching" && (
+                  <div className="flex items-center text-muted-foreground">
+                    <LoaderCircle className="h-4 w-4 mr-2 animate-spin"/>
+                    <p className="text-sm font-medium">Searching...</p>
                   </div>
-                  {provider.status === 'completed' && (
-                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider)} disabled={!searchParams}>Select</Button>
+                )}
+                {provider.status === "completed" && provider.price !== undefined && (
+                  <div>
+                    <p className="text-xs text-muted-foreground">From</p>
+                    <p className="text-2xl font-bold text-primary">${provider.price}</p>
+                  </div>
+                )}
+                 {provider.status === "completed" && provider.price === undefined && (
+                  <div className="flex items-center text-muted-foreground">
+                    <CheckCircle className="h-4 w-4 mr-2"/>
+                    <p className="text-sm font-medium">No flights found</p>
+                  </div>
+                )}
+                {provider.status === "error" && (
+                  <div className="flex items-center text-destructive">
+                    <XCircle className="h-4 w-4 mr-2"/>
+                    <p className="text-sm font-medium">Error</p>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center justify-end pt-1 mt-2">
+                  {(provider.status === 'completed' || provider.status === 'error') && (
+                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider)} disabled={!searchParams}>
+                       {provider.status === 'completed' && provider.price !== undefined ? 'View Deal' : 'Visit Site'}
+                     </Button>
                   )}
               </div>
             </CardContent>

@@ -3,6 +3,7 @@ export type Provider = {
   logo: React.ComponentType<{ className?: string }>;
   status: 'idle' | 'searching' | 'completed' | 'error';
   url: string;
+  price?: number;
 };
 
 export type Flight = {

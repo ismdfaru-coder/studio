@@ -28,7 +28,6 @@ export default function Home() {
     
     setProviders(INITIAL_PROVIDERS.map((p) => ({ ...p, status: "searching" })));
 
-    // Simulate providers completing their search and generating mock flights
     let completedProviders = 0;
     const allFlights: Flight[] = [];
 
@@ -36,12 +35,17 @@ export default function Home() {
       const delay = Math.random() * 1500 + 500 * index;
       setTimeout(() => {
         const mockFlights = generateMockFlights(searchParams, provider.name);
-        allFlights.push(...mockFlights);
-        setFlights([...allFlights]);
+        
+        let minPrice: number | undefined = undefined;
+        if (mockFlights.length > 0) {
+          allFlights.push(...mockFlights);
+          setFlights(prev => [...prev, ...mockFlights]);
+          minPrice = Math.min(...mockFlights.map(f => f.price));
+        }
 
         setProviders((prev) =>
           prev.map((p) =>
-            p.name === provider.name ? { ...p, status: "completed" } : p
+            p.name === provider.name ? { ...p, status: "completed", price: minPrice } : p
           )
         );
 
