@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
+import { CITIES } from "@/lib/constants";
 
 type ProviderStatusProps = {
   providers: Provider[];
@@ -31,11 +32,17 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
         window.open(`${url.toString()}?${params.toString()}`, '_blank');
     }
 
+  const sortedProviders = [...providers].sort((a, b) => {
+    if (a.bestPrice === null) return 1;
+    if (b.bestPrice === null) return -1;
+    return a.bestPrice - b.bestPrice;
+  });
+
   return (
     <div>
       <h2 className="text-2xl font-bold tracking-tight mb-4">Checking Partners...</h2>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {providers.map((provider) => (
+        {sortedProviders.map((provider) => (
           <Card key={provider.name} className="flex flex-col justify-between overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{provider.name}</CardTitle>
@@ -77,7 +84,7 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
                         {provider.status.charAt(0).toUpperCase() + provider.status.slice(1)}
                     </p>
                   </div>
-                  {provider.status === 'completed' && (
+                  {provider.status === 'completed' && provider.bestPrice && (
                      <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider.url)}>Select</Button>
                   )}
               </div>

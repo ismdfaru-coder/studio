@@ -82,7 +82,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
                   </FormControl>
                   <SelectContent>
                     {CITIES.map(city => (
-                      <SelectItem key={city.value} value={city.label}>{city.label}</SelectItem>
+                      <SelectItem key={city.value} value={city.value}>{city.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -107,7 +107,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
                   </FormControl>
                   <SelectContent>
                     {CITIES.map(city => (
-                      <SelectItem key={city.value} value={city.label}>{city.label}</SelectItem>
+                      <SelectItem key={city.value} value={city.value}>{city.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

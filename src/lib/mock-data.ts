@@ -1,4 +1,5 @@
 import type { Flight, SearchParams } from './types';
+import { CITIES } from './constants';
 
 const AIRLINES = [
   { name: 'Delta', logo: 'https://placehold.co/40x40.png' },
@@ -22,11 +23,18 @@ const getRandomDuration = (): string => {
   return `${hours}h ${minutes}m`;
 };
 
+const getCityLabel = (code: string) => {
+    const city = CITIES.find(c => c.value === code);
+    return city ? city.label : code;
+}
+
 export const generateMockFlights = (
   params: SearchParams,
   provider: string
 ): Flight[] => {
-  const numFlights = Math.floor(Math.random() * 5) + 1; // 1 to 5 flights per provider
+  const numFlights = Math.floor(Math.random() * 5); // 0 to 4 flights per provider
+  if (numFlights === 0) return [];
+
   const flights: Flight[] = [];
 
   for (let i = 0; i < numFlights; i++) {
@@ -37,13 +45,13 @@ export const generateMockFlights = (
       airline: airline.name,
       airlineLogoUrl: airline.logo,
       departure: {
-        city: params.departureCity,
-        code: params.departureCity.substring(0, 3).toUpperCase(),
+        city: getCityLabel(params.departureCity),
+        code: params.departureCity,
         time: getRandomTime(),
       },
       arrival: {
-        city: params.destinationCity,
-        code: params.destinationCity.substring(0, 3).toUpperCase(),
+        city: getCityLabel(params.destinationCity),
+        code: params.destinationCity,
         time: getRandomTime(),
       },
       duration: getRandomDuration(),
