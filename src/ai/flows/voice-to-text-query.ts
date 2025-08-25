@@ -25,7 +25,8 @@ const VoiceToTextQueryOutputSchema = z.object({
 export type VoiceToTextQueryOutput = z.infer<typeof VoiceToTextQueryOutputSchema>;
 
 export async function voiceToTextQuery(input: VoiceToTextQueryInput): Promise<VoiceToTextQueryOutput> {
-  return voiceToTextQueryFlow(input);
+  const {output} = await voiceToTextQueryFlow(input);
+  return output!;
 }
 
 const prompt = ai.definePrompt({

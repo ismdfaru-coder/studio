@@ -37,9 +37,9 @@ export function VoiceInput({ onTextReceived, disabled }: VoiceInputProps) {
         reader.onloadend = async () => {
           const base64Audio = reader.result as string;
           try {
-            const { output } = await voiceToTextQuery({ audioDataUri: base64Audio });
-            if (output?.text) {
-              onTextReceived(output.text);
+            const result = await voiceToTextQuery({ audioDataUri: base64Audio });
+            if (result?.text) {
+              onTextReceived(result.text);
               toast({ title: "Voice input processed.", description: "Your query has been updated." });
             } else {
               throw new Error("AI could not process audio.");
