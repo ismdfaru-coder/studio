@@ -28,10 +28,18 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
 
     switch (provider.name) {
-        case "Google Flights":
-            const googleUrl = new URL(provider.url);
-            googleUrl.hash = `flt=${departureCity}.${destinationCity}.${departDate}${returnDate ? `*${destinationCity}.${departureCity}.${retDate}` : ''};c:USD;e:1;p:${passengers};sd:1;t:f`;
-            return googleUrl.toString();
+        case "Google Flights": {
+            const url = new URL(provider.url);
+            url.pathname += '/search'; // Use the /search path
+            // Format for one-way: /flights/JFK-LHR/2024-12-25
+            // Format for round-trip: /flights/JFK-LHR/2024-12-25/2025-01-10
+            const path = `/flights/${departureCity}-${destinationCity}/${departDate}${retDate ? `/${retDate}` : ''}`;
+            url.searchParams.append('gl', 'us'); // Geo location
+            url.searchParams.append('curr', 'USD'); // Currency
+            // The actual flight data is in the hash
+            url.hash = `flt=${departureCity}.${destinationCity}.${departDate}${returnDate ? `*${destinationCity}.${departureCity}.${retDate}` : ''};c:USD;e:1;p:${passengers};sd:1;t:f`;
+            return url.toString().replace('/search#', '#'); // The path is actually in the hash
+        }
 
         case "Kayak": {
             const url = new URL(provider.url);
@@ -47,12 +55,13 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         case "Expedia": {
             const baseUrl = 'https://www.expedia.com/Flights-Search';
             const params = new URLSearchParams();
-            
+
             params.append('flight-type', 'on');
             params.append('mode', 'search');
             
+            // Expedia uses M/d/yyyy format
             const departDateExpedia = format(departureDate, 'M/d/yyyy');
-            
+
             const leg1 = `from:${departureCityInfo.label} (${departureCityInfo.value}),to:${destinationCityInfo.label} (${destinationCityInfo.value}),departure:${departDateExpedia}TANYT`;
             params.append('leg1', leg1);
 
