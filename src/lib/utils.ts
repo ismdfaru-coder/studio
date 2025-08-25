@@ -32,16 +32,15 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         case "Google Flights": {
             const url = new URL('https://www.google.com/travel/flights/search');
             url.searchParams.append('hl', 'en');
-            url.searchParams.append('curr', 'USD');
             
-            let flightsParam = `f=${departureCity};t=${destinationCity};d=${departDate}`;
+            let flightsParam = `f:${departureCity};t:${destinationCity};d:${departDate}`;
             if (retDate) {
-              flightsParam += `*f=${destinationCity};t=${departureCity};d=${retDate}`;
+              flightsParam = `f:${departureCity};t:${destinationCity};d:${departDate};r:${retDate}`;
             }
-            url.searchParams.append('flights', flightsParam);
+            url.searchParams.set('q', flightsParam);
 
             if (passengers > 1) {
-              url.searchParams.append('passengers', `adults=${passengers}`);
+              url.searchParams.set('tp_adults', passengers.toString());
             }
 
             return url.toString();
@@ -108,7 +107,8 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         case "Booking.com": {
             const fromCode = `${departureCityInfo.value}.CITY`;
             const toCode = `${destinationCityInfo.value}.AIRPORT`;
-            const baseUrl = new URL(`${provider.url}/flights/${fromCode}-${toCode}/`);
+            const baseUrl = new URL(provider.url);
+            baseUrl.pathname = `/flights/${fromCode}-${toCode}/`;
             
             baseUrl.searchParams.append('type', retDate ? 'ROUNDTRIP' : 'ONEWAY');
             baseUrl.searchParams.append('adults', passengers.toString());
