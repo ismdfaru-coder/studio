@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import type { Provider, SearchParams } from './types';
 import { format } from "date-fns";
+import { CITIES } from "./constants";
 
 
 export function cn(...inputs: ClassValue[]) {
@@ -19,15 +20,20 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
     const departDate = format(departureDate, 'yyyy-MM-dd');
     const retDate = returnDate ? format(returnDate, 'yyyy-MM-dd') : '';
 
+    const departureCityInfo = CITIES.find(c => c.value === departureCity);
+    const destinationCityInfo = CITIES.find(c => c.value === destinationCity);
+
+    // If city info is not found, we cannot proceed with detailed URL generation for some providers.
+    if (!departureCityInfo || !destinationCityInfo) return provider.url;
+
+
     switch (provider.name) {
         case "Google Flights":
-            // Google Flights uses a specific matrix-based URL format
             const googleUrl = new URL(provider.url);
             googleUrl.hash = `flt=${departureCity}.${destinationCity}.${departDate}${returnDate ? `*${destinationCity}.${departureCity}.${retDate}` : ''};c:USD;e:1;p:${passengers};sd:1;t:f`;
             return googleUrl.toString();
 
         case "Kayak": {
-            // Kayak uses a path-based structure with query params
             const url = new URL(provider.url);
             url.pathname += `/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
@@ -39,19 +45,35 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Expedia": {
-             // Expedia has a complex URL structure. This is a common pattern.
-             const url = new URL(provider.url);
-             url.searchParams.append("leg1", `from:${departureCity},to:${destinationCity},departure:${departDate}TANYT`);
-             if (retDate) {
-                url.searchParams.append("leg2", `from:${destinationCity},to:${departureCity},departure:${retDate}TANYT`);
-             }
-             url.searchParams.append("passengers", `adults:${passengers}`);
-             url.searchParams.append("mode", "search");
-             return url.toString();
+            const baseUrl = 'https://www.expedia.com/Flights-Search';
+            const params = new URLSearchParams();
+            
+            params.append('flight-type', 'on');
+            params.append('mode', 'search');
+            
+            const departDateExpedia = format(departureDate, 'M/d/yyyy');
+            
+            const leg1 = `from:${departureCityInfo.label} (${departureCityInfo.value}),to:${destinationCityInfo.label} (${destinationCityInfo.value}),departure:${departDateExpedia}TANYT`;
+            params.append('leg1', leg1);
+
+            if (returnDate) {
+                const returnDateExpedia = format(returnDate, 'M/d/yyyy');
+                const leg2 = `from:${destinationCityInfo.label} (${destinationCityInfo.value}),to:${departureCityInfo.label} (${departureCityInfo.value}),departure:${returnDateExpedia}TANYT`;
+                params.append('leg2', leg2);
+                params.append('trip', 'roundtrip');
+                params.append('toDate', returnDateExpedia);
+            } else {
+                params.append('trip', 'oneway');
+            }
+            
+            params.append('options', 'cabinclass:economy');
+            params.append('fromDate', departDateExpedia);
+            params.append('passengers', `adults:${passengers},infantinlap:N`);
+
+            return `${baseUrl}?${params.toString()}`;
         }
 
         case "Skyscanner": {
-            // Skyscanner uses a path-based structure with date formats MMDD
             const departMonthDay = format(departureDate, 'yyMMdd');
             const returnMonthDay = returnDate ? format(returnDate, 'yyMMdd') : '';
             const url = new URL(provider.url);
@@ -61,16 +83,15 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             return url.toString();
         }
         
-        // A generic fallback for other providers that might use standard params
         default: {
             const url = new URL(provider.url);
             url.searchParams.append("from", departureCity);
             url.searchParams.append("to", destinationCity);
-            url.searchParams.append("depart_date", departDate);
+            url.search_params.append("depart_date", departDate);
             if (retDate) {
-                url.searchParams.append("return_date", retDate);
+                url.search_params.append("return_date", retDate);
             }
-            url.searchParams.append("adults", passengers.toString());
+            url.search_params.append("adults", passengers.toString());
             return url.toString();
         }
     }
