@@ -31,7 +31,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
     switch (provider.name) {
         case "Google Flights": {
             const baseUrl = 'https://www.google.com/travel/flights';
-            let q = `Flights to ${destinationCity} from ${departureCity} on ${departDate}`;
+            let q = `Flights to ${destinationCityInfo.label} from ${departureCityInfo.label} on ${departDate}`;
             if (retDate) {
                 q += ` through ${retDate}`;
             }
@@ -96,7 +96,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             url.searchParams.append("adults", passengers.toString());
             url.searchParams.append("children", "0");
             url.searchParams.append("adultsv2", passengers.toString());
-            url.search_params.append("childrenv2", "");
+            url.searchParams.append("childrenv2", "");
             url.searchParams.append("infants", "0");
             url.searchParams.append("cabinclass", "economy");
             url.searchParams.append("rtn", returnDate ? "1" : "0");
@@ -105,12 +105,14 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Booking.com": {
+             // Generate a clean URL without tracking parameters to avoid "flight expired" issues.
             const baseUrl = new URL(provider.url);
             baseUrl.pathname = `/flights/${departureCity}.CITY-${destinationCity}.AIRPORT/`;
             
             baseUrl.searchParams.append('type', retDate ? 'ROUNDTRIP' : 'ONEWAY');
             baseUrl.searchParams.append('adults', passengers.toString());
             baseUrl.searchParams.append('cabinClass', 'ECONOMY');
+            baseUrl.searchParams.append('children', '');
             baseUrl.searchParams.append('from', `${departureCity}.CITY`);
             baseUrl.searchParams.append('to', `${destinationCity}.AIRPORT`);
             baseUrl.searchParams.append('fromLocationName', departureCityInfo.label);
