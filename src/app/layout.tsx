@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'FlightWise | AI Travel Search',
+  title: 'FlyHigh - Compare flights instantly, find the cheapest prices, and skip the hassle of entering your search over and over—save time and money in one click!',
   description: 'Your intelligent flight search assistant.',
 };
 

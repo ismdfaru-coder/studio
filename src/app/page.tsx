@@ -70,7 +70,10 @@ export default function Home() {
         <div className="flex h-16 items-center space-x-4 px-4 sm:justify-between sm:space-x-0">
           <div className="flex gap-2 items-center">
             <PlaneTakeoff className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold text-foreground">FlightWise</h1>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">FlyHigh</h1>
+              <p className="text-xs text-muted-foreground">Compare flights instantly, find the cheapest prices, and skip the hassle!</p>
+            </div>
           </div>
         </div>
       </header>
@@ -109,7 +112,7 @@ export default function Home() {
       <footer className="py-6 md:px-8 md:py-0 border-t">
         <div className="flex flex-col items-center justify-center gap-4 md:h-24 md:flex-row">
           <p className="text-balance text-center text-sm leading-loose text-muted-foreground">
-            Built by FlightWise AI. Your intelligent travel companion.
+            Built by FlyHigh AI. Your intelligent travel companion.
           </p>
         </div>
       </footer>
