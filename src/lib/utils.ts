@@ -29,13 +29,14 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
     switch (provider.name) {
         case "Google Flights": {
-            const url = new URL(provider.url);
-            url.pathname = '/travel/flights/search'; // More reliable path
-            const departD = format(departureDate, 'yyyy-MM-dd');
-            const returnD = returnDate ? format(returnDate, 'yyyy-MM-dd') : '';
-            
-            url.hash = `flt=${departureCity}.${destinationCity}.${departD}${returnD ? `*${destinationCity}.${departureCity}.${returnD}` : ''};c:USD;e:1;p:${passengers},0,0;sd:1;t:f`;
-            
+            const url = new URL('https://www.google.com/travel/flights/search');
+            url.searchParams.append('lcs', '1');
+            url.searchParams.append('ifb', '1');
+            url.searchParams.append('pax', `${passengers},0,0`);
+            url.searchParams.append('gl', 'us');
+            url.searchParams.append('hl', 'en');
+            const trips = `${departureCityInfo.value}-${destinationCityInfo.value}-${departDate}${returnDate ? `_${destinationCityInfo.value}-${departureCityInfo.value}-${retDate}` : ''}`;
+            url.searchParams.append('tfs', `q=${trips}`);
             return url.toString();
         }
 
@@ -81,9 +82,19 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             const departMonthDay = format(departureDate, 'yyMMdd');
             const returnMonthDay = returnDate ? format(returnDate, 'yyMMdd') : '';
             const url = new URL(provider.url);
-            url.pathname += `/${departureCity}/${destinationCity}/${departMonthDay}${returnMonthDay ? `/${returnMonthDay}`:''}`;
+            url.pathname += `/transport/flights/${departureCity.toLowerCase()}/${destinationCity.toLowerCase()}/${departMonthDay}${returnMonthDay ? `/${returnMonthDay}`:''}`;
             url.searchParams.append("adults", passengers.toString());
-            url.searchParams.append("ch", "true");
+            url.searchParams.append("adultsv2", passengers.toString());
+            url.searchParams.append("cabinclass", "economy");
+            url.searchParams.append("children", "0");
+            url.searchParams.append("childrenv2", "");
+            url.searchParams.append("inboundaltsenabled", "false");
+            url.searchParams.append("infants", "0");
+            url.searchParams.append("market", "UK");
+            url.searchParams.append("outboundaltsenabled", "false");
+            url.searchParams.append("preferdirects", "false");
+            url.searchParams.append("ref", "home");
+            url.searchParams.append("rtn", returnDate ? "1" : "0");
             return url.toString();
         }
         
