@@ -14,24 +14,39 @@ type ProviderStatusProps = {
 };
 
 export function ProviderStatus({ providers, searchParams }: ProviderStatusProps) {
-    const handleSelectProvider = (providerUrl: string) => {
+    const handleSelectProvider = (provider: Provider) => {
         if (!searchParams) return;
 
         const { departureCity, destinationCity, departureDate, returnDate, passengers } = searchParams;
-        const url = new URL(providerUrl);
+        const url = new URL(provider.url);
         const params = new URLSearchParams();
 
-        params.append("from", departureCity);
-        params.append("to", destinationCity);
+        // This is a generic mapping. Each provider might have different query param names.
+        // This is a best-effort attempt.
+        if (provider.name === "Google Flights") {
+             const departDate = departureDate ? format(departureDate, 'yyyy-MM-dd') : '';
+             const retDate = returnDate ? format(returnDate, 'yyyy-MM-dd') : '';
+             const url = `https://www.google.com/flights#flt=${departureCity}.${destinationCity}.${departDate}*${destinationCity}.${departureCity}.${retDate};c:USD;e:1;sd:1;t:f;tt:o`;
+             window.open(url, '_blank');
+             return;
+        } else if (provider.name === "Kayak") {
+            params.append("origin", departureCity);
+            params.append("destination", destinationCity);
+        } else {
+            params.append("from", departureCity);
+            params.append("to", destinationCity);
+        }
+
         if (departureDate) {
-            params.append("depart", format(departureDate, 'yyyy-MM-dd'));
+            params.append("depart_date", format(departureDate, 'yyyy-MM-dd'));
         }
         if (returnDate) {
-            params.append("return", format(returnDate, 'yyyy-MM-dd'));
+            params.append("return_date", format(returnDate, 'yyyy-MM-dd'));
         }
-        params.append("passengers", passengers.toString());
+        params.append("adults", passengers.toString());
         
-        window.open(`${url.toString()}?${params.toString()}`, '_blank');
+        url.search = params.toString();
+        window.open(url.toString(), '_blank');
     }
 
   const sortedProviders = [...providers].sort((a, b) => {
@@ -89,7 +104,7 @@ export function ProviderStatus({ providers, searchParams }: ProviderStatusProps)
                     </p>
                   </div>
                   {provider.status === 'completed' && provider.bestPrice && (
-                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider.url)} disabled={!searchParams}>Select</Button>
+                     <Button size="sm" variant="outline" onClick={() => handleSelectProvider(provider)} disabled={!searchParams}>Select</Button>
                   )}
               </div>
             </CardContent>

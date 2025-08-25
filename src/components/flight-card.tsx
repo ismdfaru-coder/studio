@@ -26,17 +26,30 @@ export function FlightCard({ flight, searchParams }: FlightCardProps) {
         const url = new URL(provider.url);
         const params = new URLSearchParams();
 
-        params.append("from", departureCity);
-        params.append("to", destinationCity);
+        if (provider.name === "Google Flights") {
+             const departDate = departureDate ? format(departureDate, 'yyyy-MM-dd') : '';
+             const retDate = returnDate ? format(returnDate, 'yyyy-MM-dd') : '';
+             const url = `https://www.google.com/flights#flt=${departureCity}.${destinationCity}.${departDate}*${destinationCity}.${departureCity}.${retDate};c:USD;e:1;sd:1;t:f;tt:o`;
+             window.open(url, '_blank');
+             return;
+        } else if (provider.name === "Kayak") {
+            params.append("origin", departureCity);
+            params.append("destination", destinationCity);
+        } else {
+            params.append("from", departureCity);
+            params.append("to", destinationCity);
+        }
+
         if (departureDate) {
-            params.append("depart", format(departureDate, 'yyyy-MM-dd'));
+            params.append("depart_date", format(departureDate, 'yyyy-MM-dd'));
         }
         if (returnDate) {
-            params.append("return", format(returnDate, 'yyyy-MM-dd'));
+            params.append("return_date", format(returnDate, 'yyyy-MM-dd'));
         }
-        params.append("passengers", passengers.toString());
+        params.append("adults", passengers.toString());
         
-        window.open(`${url.toString()}?${params.toString()}`, '_blank');
+        url.search = params.toString();
+        window.open(url.toString(), '_blank');
     }
 
   return (
