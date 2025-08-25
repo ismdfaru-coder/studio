@@ -30,14 +30,19 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
     switch (provider.name) {
         case "Google Flights": {
             const url = new URL('https://www.google.com/travel/flights/search');
-            let flightsParam = `f=${departureCity};t=${destinationCity};d=${departDate}`;
-            if(retDate) {
-                flightsParam += `*f=${destinationCity};t=${departureCity};d=${retDate}`
-            }
-            url.searchParams.append('flights', flightsParam);
             url.searchParams.append('hl', 'en');
             url.searchParams.append('curr', 'USD');
-            url.searchParams.append('passengers', `adults=${passengers}`);
+            
+            let flightsParam = `f=${departureCity};t=${destinationCity};d=${departDate}`;
+            if (retDate) {
+              flightsParam += `*f=${destinationCity};t=${departureCity};d=${retDate}`;
+            }
+            url.searchParams.append('flights', flightsParam);
+
+            if (passengers > 1) {
+              url.searchParams.append('passengers', `adults=${passengers}`);
+            }
+
             return url.toString();
         }
 
@@ -89,10 +94,34 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             url.pathname = path;
 
             url.searchParams.append("adults", passengers.toString());
+            url.searchParams.append("children", "0");
+            url.searchParams.append("adultsv2", passengers.toString());
+            url.searchParams.append("childrenv2", "");
+            url.searchParams.append("infants", "0");
             url.searchParams.append("cabinclass", "economy");
             url.searchParams.append("rtn", returnDate ? "1" : "0");
             
             return url.toString();
+        }
+
+        case "Booking.com": {
+            const fromCode = `${departureCityInfo.value}.CITY`;
+            const toCode = `${destinationCityInfo.value}.AIRPORT`;
+            const baseUrl = new URL(`${provider.url}/flights/${fromCode}-${toCode}/`);
+            
+            baseUrl.searchParams.append('type', retDate ? 'ROUNDTRIP' : 'ONEWAY');
+            baseUrl.searchParams.append('adults', passengers.toString());
+            baseUrl.searchParams.append('cabinClass', 'ECONOMY');
+            baseUrl.searchParams.append('from', fromCode);
+            baseUrl.search_params.append('to', toCode);
+            baseUrl.searchParams.append('fromLocationName', departureCityInfo.label);
+            baseUrl.searchParams.append('toLocationName', destinationCityInfo.label);
+            baseUrl.searchParams.append('depart', departDate);
+            if (retDate) {
+                baseUrl.searchParams.append('return', retDate);
+            }
+            baseUrl.searchParams.append('sort', 'BEST');
+            return baseUrl.toString();
         }
         
         default: {
