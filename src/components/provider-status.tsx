@@ -1,0 +1,64 @@
+"use client";
+
+import type { Provider } from "@/lib/types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LoaderCircle, CheckCircle, XCircle } from "lucide-react";
+
+type ProviderStatusProps = {
+  providers: Provider[];
+};
+
+export function ProviderStatus({ providers }: ProviderStatusProps) {
+  return (
+    <div>
+      <h2 className="text-2xl font-bold tracking-tight mb-4">Checking Partners...</h2>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        {providers.map((provider) => (
+          <Card key={provider.name} className="flex flex-col justify-between overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{provider.name}</CardTitle>
+              <provider.logo className="h-6 w-6 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              {provider.status === "searching" && (
+                <>
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-4 w-1/2 mt-1" />
+                </>
+              )}
+              {provider.status === "completed" && (
+                <>
+                  {provider.bestPrice ? (
+                    <>
+                      <div className="text-2xl font-bold text-primary">${provider.bestPrice}</div>
+                      <p className="text-xs text-muted-foreground">Best price found</p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-lg font-semibold text-muted-foreground">No flights</div>
+                      <p className="text-xs text-muted-foreground">Try different criteria</p>
+                    </>
+                  )}
+                </>
+              )}
+               {provider.status === "error" && (
+                <div className="flex items-center text-destructive">
+                  <XCircle className="h-4 w-4 mr-2"/>
+                  <p className="text-sm font-medium">Error</p>
+                </div>
+              )}
+              <div className="flex items-center pt-1 mt-2">
+                  {provider.status === 'searching' && <LoaderCircle className="h-4 w-4 text-muted-foreground animate-spin"/>}
+                  {provider.status === 'completed' && <CheckCircle className="h-4 w-4 text-green-500"/>}
+                  <p className="text-xs text-muted-foreground ml-2">
+                    {provider.status.charAt(0).toUpperCase() + provider.status.slice(1)}
+                  </p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

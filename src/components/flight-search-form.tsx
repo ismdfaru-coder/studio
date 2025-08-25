@@ -1,0 +1,241 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+import { CITIES } from "@/lib/constants";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Calendar } from "@/components/ui/calendar";
+import { VoiceInput } from "@/components/voice-input";
+import type { SearchParams } from "@/lib/types";
+import { CalendarIcon, Users, ArrowRightLeft, Search, LoaderCircle } from "lucide-react";
+
+const formSchema = z.object({
+  departureCity: z.string().min(1, "Departure city is required."),
+  destinationCity: z.string().min(1, "Destination city is required."),
+  departureDate: z.date({ required_error: "Departure date is required." }),
+  returnDate: z.date().optional(),
+  passengers: z.number().min(1).max(10),
+  query: z.string().optional(),
+});
+
+type FlightSearchFormProps = {
+  onSearch: (data: SearchParams) => void;
+  isSearching: boolean;
+};
+
+export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProps) {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      passengers: 1,
+      query: "",
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    onSearch(values);
+  }
+
+  const handleVoiceInput = (text: string) => {
+    form.setValue("query", text);
+  };
+  
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-start">
+          <FormField
+            control={form.control}
+            name="departureCity"
+            render={({ field }) => (
+              <FormItem className="lg:col-span-1">
+                <FormLabel>From</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select departure" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {CITIES.map(city => (
+                      <SelectItem key={city.value} value={city.label}>{city.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="flex items-center justify-center self-end h-10">
+            <ArrowRightLeft className="h-5 w-5 text-muted-foreground hidden lg:block" />
+          </div>
+          <FormField
+            control={form.control}
+            name="destinationCity"
+            render={({ field }) => (
+              <FormItem className="lg:col-span-1">
+                <FormLabel>To</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select destination" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {CITIES.map(city => (
+                      <SelectItem key={city.value} value={city.label}>{city.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="grid grid-cols-2 gap-4 lg:col-span-2">
+            <FormField
+              control={form.control}
+              name="departureDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Depart</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="returnDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Return</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) =>
+                          date < (form.getValues("departureDate") || new Date())
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <FormField
+                control={form.control}
+                name="passengers"
+                render={({ field }) => (
+                <FormItem className="md:col-span-1">
+                    <FormLabel>Passengers</FormLabel>
+                    <div className="relative">
+                        <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} className="pl-9" min={1} max={10} />
+                    </div>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
+            <FormField
+                control={form.control}
+                name="query"
+                render={({ field }) => (
+                    <FormItem className="md:col-span-3">
+                        <FormLabel>AI-Powered Search</FormLabel>
+                        <div className="relative">
+                            <FormControl>
+                                <Input placeholder="Or... tell us your travel plans (e.g., 'weekend trip to Paris next month for 2 people')" {...field} />
+                            </FormControl>
+                            <VoiceInput onTextReceived={handleVoiceInput} disabled={isSearching} />
+                        </div>
+                    </FormItem>
+                )}
+            />
+        </div>
+        <div className="flex justify-end">
+            <Button type="submit" size="lg" disabled={isSearching}>
+              {isSearching ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+              {isSearching ? 'Searching...' : 'Search Flights'}
+            </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
