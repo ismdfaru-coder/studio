@@ -4,17 +4,7 @@
 import { useState, useMemo } from 'react';
 import type { Flight, SearchParams } from '@/lib/types';
 import { FlightCard } from './flight-card';
-import { Button } from './ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { ArrowUpDown, Plane, Ticket } from 'lucide-react';
-
-type SortKey = 'price' | 'duration' | 'stops';
+import { Plane } from 'lucide-react';
 
 const parseDuration = (duration: string): number => {
     const parts = duration.split(' ');
@@ -29,21 +19,13 @@ interface FlightResultsListProps {
 }
 
 export function FlightResultsList({ flights, searchParams }: FlightResultsListProps) {
-  const [sortBy, setSortBy] = useState<SortKey>('price');
 
   const sortedFlights = useMemo(() => {
     return [...flights].sort((a, b) => {
-      switch (sortBy) {
-        case 'duration':
-          return parseDuration(a.duration) - parseDuration(b.duration);
-        case 'stops':
-          return a.stops - b.stops;
-        case 'price':
-        default:
-          return a.price - b.price;
-      }
+        // Default sort by price
+        return a.price - b.price;
     });
-  }, [flights, sortBy]);
+  }, [flights]);
 
   if (flights.length === 0) {
     return (
@@ -57,25 +39,6 @@ export function FlightResultsList({ flights, searchParams }: FlightResultsListPr
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center gap-2">
-        <div className="flex items-center gap-2">
-            <Ticket className="h-5 w-5 text-primary" />
-            <p className="font-semibold">Found {flights.length} flights</p>
-        </div>
-        <div className="flex items-center gap-2">
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-            <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-            <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="price">Price (Lowest)</SelectItem>
-                <SelectItem value="duration">Duration (Shortest)</SelectItem>
-                <SelectItem value="stops">Stops (Fewest)</SelectItem>
-            </SelectContent>
-            </Select>
-        </div>
-      </div>
       <div className="space-y-4">
         {sortedFlights.map(flight => (
             <FlightCard key={flight.id} flight={flight} searchParams={searchParams} />
