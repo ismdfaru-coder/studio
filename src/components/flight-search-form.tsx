@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -5,7 +6,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
-import { CITIES } from "@/lib/constants";
+import { CITIES, INITIAL_PROVIDERS } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -31,10 +32,12 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { VoiceInput } from "@/components/voice-input";
 import type { SearchParams } from "@/lib/types";
-import { CalendarIcon, Users, ArrowRightLeft, Search, LoaderCircle, Briefcase } from "lucide-react";
+import { CalendarIcon, Users, ArrowRightLeft, Search, LoaderCircle, Briefcase, ExternalLink } from "lucide-react";
 import { processTravelQuery } from "@/ai/flows/process-travel-query";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
+import { getProviderUrl } from "@/lib/utils";
+
 
 const formSchema = z.object({
   departureCity: z.string().min(1, "Departure city is required."),
@@ -112,6 +115,28 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
     form.setValue("query", text, { shouldValidate: true });
   };
   
+  const handleSearchAllProviders = async () => {
+    const isValid = await form.trigger();
+    if (!isValid) {
+      toast({
+        variant: 'destructive',
+        title: "Incomplete Form",
+        description: "Please fill out all required fields before searching all providers.",
+      });
+      return;
+    }
+
+    const searchParams = form.getValues();
+    const metaSearchProviders = INITIAL_PROVIDERS.filter(p => ["Expedia", "Kayak", "Skyscanner", "Google Flights", "Booking.com"].includes(p.name));
+
+    metaSearchProviders.forEach(provider => {
+      const url = getProviderUrl(provider, searchParams);
+      if (url) {
+        window.open(url, '_blank');
+      }
+    });
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -301,7 +326,11 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
                 )}
             />
         </div>
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+            <Button type="button" size="lg" variant="outline" onClick={handleSearchAllProviders} disabled={isSearching || isProcessingAi}>
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Search All Providers
+            </Button>
             <Button type="submit" size="lg" disabled={isSearching || isProcessingAi}>
               {(isSearching || isProcessingAi) ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
               {isSearching ? 'Searching...' : (isProcessingAi ? 'AI is thinking...' : 'Search Flights')}

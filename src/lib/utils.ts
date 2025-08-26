@@ -10,7 +10,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function getProviderUrl(provider: Provider, searchParams: SearchParams): string | null {
+export function getProviderUrl(provider: Omit<Provider, 'status'>, searchParams: SearchParams): string | null {
     if (!searchParams) return null;
 
     const { departureCity, destinationCity, departureDate, returnDate, passengers, cabinClass } = searchParams;
@@ -26,10 +26,10 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
     // If city info is not found for some providers, we cannot proceed with detailed URL generation.
     // For others, we might be able to use the raw codes.
+    if (!departureCityInfo || !destinationCityInfo) return provider.url;
 
     switch (provider.name) {
         case "Google Flights": {
-            if (!departureCityInfo || !destinationCityInfo) return provider.url;
             const baseUrl = 'https://www.google.com/travel/flights';
             let q = `Flights to ${destinationCityInfo.label} from ${departureCityInfo.label} on ${departDate}`;
             if (retDate) {
@@ -71,7 +71,6 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Expedia": {
-            if (!departureCityInfo || !destinationCityInfo) return provider.url;
             const baseUrl = 'https://www.expedia.com/Flights-Search';
             const params = new URLSearchParams();
             
@@ -119,7 +118,6 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Booking.com": {
-            if (!departureCityInfo || !destinationCityInfo) return provider.url;
             const baseUrl = new URL(provider.url);
             const path = '/flights/search-results/';
 
