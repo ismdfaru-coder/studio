@@ -93,16 +93,6 @@ export default function Home() {
             {(isSearching || searchCompleted) && (
               <div className="space-y-8">
                 <ProviderStatus providers={providers} searchParams={currentSearchParams} />
-                
-                 {searchCompleted && flights.length > 0 && (
-                    <Alert className="mt-4 border-dashed">
-                      <Info className="h-4 w-4" />
-                      <AlertTitle>Disclaimer</AlertTitle>
-                      <AlertDescription>
-                        Flight details and prices are provided by our partners. Click "View Deal" to see real-time availability and final pricing on the provider's website.
-                      </AlertDescription>
-                    </Alert>
-                  )}
 
                 <FlightResultsList flights={flights} searchParams={currentSearchParams} />
 
