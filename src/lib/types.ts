@@ -23,6 +23,7 @@ export type Flight = {
   };
   duration: string;
   stops: number;
+  price: number;
 };
 
 export type SearchParams = {
