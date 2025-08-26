@@ -93,14 +93,6 @@ export default function Home() {
             {(isSearching || searchCompleted) && (
               <div className="space-y-8">
                 <ProviderStatus providers={providers} searchParams={currentSearchParams} />
-
-                <FlightResultsList flights={flights} searchParams={currentSearchParams} />
-
-                 <div className="flex justify-end mt-4">
-                    {searchCompleted && (
-                      <Button variant="outline" onClick={handleReset}>New Search</Button>
-                    )}
-                  </div>
               </div>
             )}
             
