@@ -6,11 +6,8 @@ import type { Provider, SearchParams, Flight } from "@/lib/types";
 import { INITIAL_PROVIDERS } from "@/lib/constants";
 import { FlightSearchForm } from "@/components/flight-search-form";
 import { ProviderStatus } from "@/components/provider-status";
-import { FlightResultsList } from "@/components/flight-results-list";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlaneTakeoff, Info } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PlaneTakeoff } from "lucide-react";
 import { generateLiveFlights } from "@/lib/mock-data";
 
 export default function Home() {
@@ -58,14 +55,6 @@ export default function Home() {
     setFlights(allFlights);
     setIsSearching(false);
     setSearchCompleted(true);
-  };
-  
-  const handleReset = () => {
-    setProviders(INITIAL_PROVIDERS.map(p => ({ ...p, status: 'idle' })));
-    setFlights([]);
-    setIsSearching(false);
-    setSearchCompleted(false);
-    setCurrentSearchParams(null);
   };
   
   return (

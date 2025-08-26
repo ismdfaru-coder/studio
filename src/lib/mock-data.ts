@@ -1,6 +1,6 @@
 
 import type { Flight, SearchParams } from './types';
-import { CITIES, INITIAL_PROVIDERS } from './constants';
+import { CITIES } from './constants';
 
 const AIRLINES_BY_PROVIDER: Record<string, { name: string; logo: string }[]> = {
   "Expedia": [

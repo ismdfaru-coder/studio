@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useMemo } from 'react';
 import type { Flight, SearchParams } from '@/lib/types';
 import { FlightCard } from './flight-card';
 import { Plane } from 'lucide-react';
@@ -25,11 +24,9 @@ export function FlightResultsList({ flights, searchParams }: FlightResultsListPr
 
   return (
     <div className="space-y-4">
-      <div className="space-y-4">
-        {flights.map(flight => (
-            <FlightCard key={flight.id} flight={flight} searchParams={searchParams} />
-        ))}
-      </div>
+      {flights.map(flight => (
+          <FlightCard key={flight.id} flight={flight} searchParams={searchParams} />
+      ))}
     </div>
   );
 }
