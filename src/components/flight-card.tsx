@@ -46,7 +46,7 @@ export function FlightCard({ flight, searchParams }: FlightCardProps) {
           </div>
         </div>
         
-        <div className="flex items-center justify-between w-full md:w-1/2">
+        <div className="flex items-center justify-between w-full md:w-2/3">
             <div className="text-center md:text-left">
                 <p className="text-xl font-mono">{flight.departure.time}</p>
                 <p className="text-sm text-muted-foreground">{flight.departure.code}</p>
@@ -72,10 +72,7 @@ export function FlightCard({ flight, searchParams }: FlightCardProps) {
         
         <Separator orientation="vertical" className="h-16 mx-4 hidden md:block" />
         
-        <div className="flex flex-col items-center justify-center w-full md:w-1/4 text-center md:text-right mt-4 md:mt-0 gap-2">
-            <p className="text-2xl font-bold text-foreground">
-                ${flight.price}
-            </p>
+        <div className="flex flex-col items-center justify-center w-full md:w-auto text-center md:text-right mt-4 md:mt-0">
           <Button className="w-full md:w-auto" onClick={handleViewDeal} disabled={!searchParams}>View Deal</Button>
         </div>
       </CardContent>

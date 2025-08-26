@@ -51,12 +51,6 @@ const getCityLabel = (code: string) => {
     return city ? city.label : code;
 }
 
-const generateMockPrice = (cabinClass: 'economy' | 'business'): number => {
-    const basePrice = Math.random() * 800 + 150; // Base price between 150 and 950
-    const finalPrice = cabinClass === 'business' ? basePrice * (2 + Math.random() * 2) : basePrice; // Business 2x to 4x
-    return Math.round(finalPrice / 5) * 5; // Round to nearest 5
-}
-
 export const generateLiveFlights = (
   params: Omit<SearchParams, 'userRegion'>,
   provider: string
@@ -88,7 +82,6 @@ export const generateLiveFlights = (
       },
       duration: getRandomDuration(),
       stops: Math.floor(Math.random() * 3), // 0, 1, or 2 stops
-      price: generateMockPrice(params.cabinClass),
     });
   }
 
