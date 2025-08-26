@@ -109,7 +109,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             url.searchParams.append("adults", passengers.toString());
             url.searchParams.append("children", "0");
             url.searchParams.append("adultsv2", passengers.toString());
-            url.search_params.append("childrenv2", "");
+            url.searchParams.append("childrenv2", "");
             url.searchParams.append("infants", "0");
             url.searchParams.append("cabinclass", cabinClass);
             url.searchParams.append("rtn", returnDate ? "1" : "0");
