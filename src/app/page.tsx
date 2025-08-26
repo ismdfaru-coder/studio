@@ -9,9 +9,10 @@ import { ProviderStatus } from "@/components/provider-status";
 import { FlightResultsList } from "@/components/flight-results-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { PlaneTakeoff, Info } from "lucide-react";
+import { PlaneTakeoff, Info, ExternalLink } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { generateMockFlights } from "@/lib/mock-data";
+import { getProviderUrl } from "@/lib/utils";
 
 export default function Home() {
   const [providers, setProviders] = useState<Provider[]>(INITIAL_PROVIDERS.map(p => ({ ...p, status: 'idle' })));
@@ -19,9 +20,12 @@ export default function Home() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchCompleted, setSearchCompleted] = useState(false);
   const [currentSearchParams, setCurrentSearchParams] = useState<SearchParams | null>(null);
+  const [showMetaSearchLinks, setShowMetaSearchLinks] = useState(false);
+
 
   const handleSearch = async (searchParams: SearchParams) => {
     setIsSearching(true);
+    setShowMetaSearchLinks(false);
     setSearchCompleted(false);
     setFlights([]);
     
@@ -63,7 +67,35 @@ export default function Home() {
     setIsSearching(false);
     setSearchCompleted(false);
     setCurrentSearchParams(null);
+    setShowMetaSearchLinks(false);
   };
+  
+  const handleMetaSearch = (searchParams: SearchParams) => {
+    setCurrentSearchParams(searchParams);
+    setShowMetaSearchLinks(true);
+    
+    // Open one provider immediately
+    const googleProvider = INITIAL_PROVIDERS.find(p => p.name === "Google Flights");
+    if (googleProvider) {
+        const url = getProviderUrl(googleProvider, searchParams);
+        if (url) {
+            window.open(url, '_blank');
+        }
+    }
+  };
+  
+  const openProviderSite = (providerName: string) => {
+    if (!currentSearchParams) return;
+    const provider = INITIAL_PROVIDERS.find(p => p.name === providerName);
+    if (provider) {
+        const url = getProviderUrl(provider, currentSearchParams);
+        if (url) {
+            window.open(url, '_blank');
+        }
+    }
+  }
+
+  const metaSearchProviders = INITIAL_PROVIDERS.filter(p => ["Kayak", "Expedia", "Skyscanner", "Booking.com"].includes(p.name));
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -83,11 +115,31 @@ export default function Home() {
           <div className="grid grid-cols-1 gap-8">
             <Card>
               <CardContent className="p-6">
-                <FlightSearchForm onSearch={handleSearch} isSearching={isSearching} />
+                <FlightSearchForm onSearch={handleSearch} isSearching={isSearching} onMetaSearch={handleMetaSearch} />
               </CardContent>
             </Card>
 
-            {(isSearching || searchCompleted) && (
+            {showMetaSearchLinks && (
+                 <Card>
+                    <CardContent className="p-6">
+                        <h2 className="text-lg font-semibold mb-4">Continue your search on other sites:</h2>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            {metaSearchProviders.map(provider => (
+                                <Button key={provider.name} variant="outline" onClick={() => openProviderSite(provider.name)}>
+                                    <provider.logo className="mr-2 h-5 w-5" />
+                                    {provider.name}
+                                    <ExternalLink className="ml-auto h-4 w-4 text-muted-foreground" />
+                                </Button>
+                            ))}
+                        </div>
+                         <div className="flex justify-end mt-4">
+                            <Button variant="ghost" onClick={handleReset}>Start New Search</Button>
+                         </div>
+                    </CardContent>
+                 </Card>
+            )}
+
+            {(isSearching || searchCompleted) && !showMetaSearchLinks && (
               <div className="space-y-8">
                 <ProviderStatus providers={providers} searchParams={currentSearchParams} />
                 <FlightResultsList flights={flights} searchParams={currentSearchParams} />

@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { format, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
-import { CITIES, INITIAL_PROVIDERS } from "@/lib/constants";
+import { CITIES } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -36,7 +36,6 @@ import { CalendarIcon, Users, ArrowRightLeft, Search, LoaderCircle, Briefcase, E
 import { processTravelQuery } from "@/ai/flows/process-travel-query";
 import { useToast } from "@/hooks/use-toast";
 import { useEffect, useState } from "react";
-import { getProviderUrl } from "@/lib/utils";
 
 
 const formSchema = z.object({
@@ -52,9 +51,10 @@ const formSchema = z.object({
 type FlightSearchFormProps = {
   onSearch: (data: Omit<SearchParams, 'userRegion'>) => void;
   isSearching: boolean;
+  onMetaSearch: (data: Omit<SearchParams, 'userRegion'>) => void;
 };
 
-export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProps) {
+export function FlightSearchForm({ onSearch, isSearching, onMetaSearch }: FlightSearchFormProps) {
   const { toast } = useToast();
   const [isProcessingAi, setIsProcessingAi] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
@@ -127,14 +127,7 @@ export function FlightSearchForm({ onSearch, isSearching }: FlightSearchFormProp
     }
 
     const searchParams = form.getValues();
-    const metaSearchProviders = INITIAL_PROVIDERS.filter(p => ["Expedia", "Kayak", "Skyscanner", "Google Flights", "Booking.com"].includes(p.name));
-
-    metaSearchProviders.forEach(provider => {
-      const url = getProviderUrl(provider, searchParams);
-      if (url) {
-        window.open(url, '_blank');
-      }
-    });
+    onMetaSearch(searchParams);
   };
 
   return (
