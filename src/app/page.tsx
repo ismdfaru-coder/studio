@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Provider, SearchParams, Flight } from "@/lib/types";
 import { INITIAL_PROVIDERS } from "@/lib/constants";
 import { FlightSearchForm } from "@/components/flight-search-form";
@@ -19,26 +19,13 @@ export default function Home() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchCompleted, setSearchCompleted] = useState(false);
   const [currentSearchParams, setCurrentSearchParams] = useState<SearchParams | null>(null);
-  const [userRegion, setUserRegion] = useState('US');
 
-  useEffect(() => {
-    try {
-      const region = Intl.DateTimeFormat().resolvedOptions().locale.split('-')[1];
-      if (region) {
-        setUserRegion(region);
-      }
-    } catch (e) {
-      console.error("Could not determine user region.", e);
-    }
-  }, []);
-
-  const handleSearch = async (searchParams: Omit<SearchParams, 'userRegion'>) => {
+  const handleSearch = async (searchParams: SearchParams) => {
     setIsSearching(true);
     setSearchCompleted(false);
     setFlights([]);
     
-    const fullSearchParams = { ...searchParams, userRegion };
-    setCurrentSearchParams(fullSearchParams);
+    setCurrentSearchParams(searchParams);
     
     setProviders(INITIAL_PROVIDERS.map((p) => ({ ...p, status: "searching" })));
 
@@ -48,7 +35,7 @@ export default function Home() {
     INITIAL_PROVIDERS.forEach((provider, index) => {
       const delay = Math.random() * 1500 + 500 * index;
       setTimeout(() => {
-        const mockFlights = generateMockFlights(fullSearchParams, provider.name);
+        const mockFlights = generateMockFlights(searchParams, provider.name);
         
         if (mockFlights.length > 0) {
           allFlights.push(...mockFlights);

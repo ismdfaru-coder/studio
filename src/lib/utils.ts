@@ -13,7 +13,7 @@ export function cn(...inputs: ClassValue[]) {
 export function getProviderUrl(provider: Provider, searchParams: SearchParams): string | null {
     if (!searchParams) return null;
 
-    const { departureCity, destinationCity, departureDate, returnDate, passengers, cabinClass, userRegion } = searchParams;
+    const { departureCity, destinationCity, departureDate, returnDate, passengers, cabinClass } = searchParams;
     
     // Ensure we have valid data before proceeding
     if (!departureCity || !destinationCity || !departureDate) return provider.url;
@@ -53,7 +53,6 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
 
         case "Kayak": {
             let kayakUrl = new URL(provider.url);
-            kayakUrl.hostname = `www.kayak.${userRegion.toLowerCase()}`;
             
             let path = `/flights/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
@@ -107,11 +106,10 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             }
 
             url.pathname = path;
-            url.searchParams.append("market", userRegion);
             url.searchParams.append("adults", passengers.toString());
             url.searchParams.append("children", "0");
             url.searchParams.append("adultsv2", passengers.toString());
-            url.searchParams.append("childrenv2", "");
+            url.search_params.append("childrenv2", "");
             url.searchParams.append("infants", "0");
             url.searchParams.append("cabinclass", cabinClass);
             url.searchParams.append("rtn", returnDate ? "1" : "0");
