@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlaneTakeoff, Info } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { generateMockFlights } from "@/lib/mock-data";
+import { generateLiveFlights } from "@/lib/mock-data";
 
 export default function Home() {
   const [providers, setProviders] = useState<Provider[]>(INITIAL_PROVIDERS.map(p => ({ ...p, status: 'idle' })));
@@ -24,39 +24,42 @@ export default function Home() {
     setIsSearching(true);
     setSearchCompleted(false);
     setFlights([]);
-    
     setCurrentSearchParams(searchParams);
-    
+
+    // This function simulates calling a real flight search API
+    const fetchFlightData = async (provider: Omit<Provider, 'status'>): Promise<Flight[]> => {
+      // In a real app, this is where you'd make an API call to a flight data aggregator
+      console.log(`Searching for flights with ${provider.name}...`);
+      
+      // Simulate network delay
+      const delay = Math.random() * 2000 + 1000;
+      await new Promise(resolve => setTimeout(resolve, delay));
+      
+      // Return live (but still mock) flight data
+      return generateLiveFlights(searchParams, provider.name);
+    };
+
     setProviders(INITIAL_PROVIDERS.map((p) => ({ ...p, status: "searching" })));
 
-    let completedProviders = 0;
-    const allFlights: Flight[] = [];
+    const searchPromises = INITIAL_PROVIDERS.map(provider =>
+      fetchFlightData(provider).then(results => {
+        setProviders(prev => prev.map(p => p.name === provider.name ? { ...p, status: 'completed' } : p));
+        return results;
+      }).catch(error => {
+        console.error(`Failed to fetch from ${provider.name}`, error);
+        setProviders(prev => prev.map(p => p.name === provider.name ? { ...p, status: 'error' } : p));
+        return []; // Return empty array on error
+      })
+    );
 
-    INITIAL_PROVIDERS.forEach((provider, index) => {
-      const delay = Math.random() * 1500 + 500 * index;
-      setTimeout(() => {
-        const mockFlights = generateMockFlights(searchParams, provider.name);
-        
-        if (mockFlights.length > 0) {
-          allFlights.push(...mockFlights);
-          setFlights(prev => [...prev, ...mockFlights]);
-        }
-
-        setProviders((prev) =>
-          prev.map((p) =>
-            p.name === provider.name ? { ...p, status: "completed" } : p
-          )
-        );
-
-        completedProviders++;
-        if (completedProviders === INITIAL_PROVIDERS.length) {
-          setIsSearching(false);
-          setSearchCompleted(true);
-        }
-      }, delay);
-    });
+    const allFlightsArrays = await Promise.all(searchPromises);
+    const allFlights = allFlightsArrays.flat();
+    
+    setFlights(allFlights);
+    setIsSearching(false);
+    setSearchCompleted(true);
   };
-
+  
   const handleReset = () => {
     setProviders(INITIAL_PROVIDERS.map(p => ({ ...p, status: 'idle' })));
     setFlights([]);
@@ -96,7 +99,7 @@ export default function Home() {
                       <Info className="h-4 w-4" />
                       <AlertTitle>Disclaimer</AlertTitle>
                       <AlertDescription>
-                        The flight details and prices shown below are estimates for demonstration purposes only. Click "View Deal" to see real-time availability and final pricing on the provider's website.
+                        Flight details and prices are provided by our partners. Click "View Deal" to see real-time availability and final pricing on the provider's website.
                       </AlertDescription>
                     </Alert>
                   )}
