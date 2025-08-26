@@ -33,4 +33,5 @@ export type SearchParams = {
   passengers: number;
   cabinClass: 'economy' | 'business';
   query?: string | null;
+  userRegion: string;
 };

@@ -13,7 +13,7 @@ export function cn(...inputs: ClassValue[]) {
 export function getProviderUrl(provider: Provider, searchParams: SearchParams): string | null {
     if (!searchParams) return null;
 
-    const { departureCity, destinationCity, departureDate, returnDate, passengers, cabinClass } = searchParams;
+    const { departureCity, destinationCity, departureDate, returnDate, passengers, cabinClass, userRegion } = searchParams;
     
     // Ensure we have valid data before proceeding
     if (!departureCity || !destinationCity || !departureDate) return provider.url;
@@ -52,21 +52,23 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Kayak": {
-            let path = `https://www.kayak.com/flights/${departureCity}-${destinationCity}/${departDate}`;
+            let kayakUrl = new URL(provider.url);
+            kayakUrl.hostname = `www.kayak.${userRegion.toLowerCase()}`;
+            
+            let path = `/flights/${departureCity}-${destinationCity}/${departDate}`;
             if (retDate) {
                 path += `/${retDate}`;
             }
-
-            const url = new URL(path);
+            kayakUrl.pathname = path;
             
             if (passengers > 1) {
-                url.searchParams.append("adults", passengers.toString());
+                kayakUrl.searchParams.append("adults", passengers.toString());
             }
             if (cabinClass && cabinClass !== 'economy') {
-                url.searchParams.append("cabin", cabinClass);
+                kayakUrl.searchParams.append("cabin", cabinClass);
             }
-            url.searchParams.append("sort", "bestflight_a");
-            return url.toString();
+            kayakUrl.searchParams.append("sort", "bestflight_a");
+            return kayakUrl.toString();
         }
 
         case "Expedia": {
@@ -94,6 +96,8 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Skyscanner": {
+            const url = new URL(provider.url);
+            
             const departMonthDay = format(departureDate, 'yyMMdd');
             let path = `/transport/flights/${departureCity.toLowerCase()}/${destinationCity.toLowerCase()}/${departMonthDay}`;
             
@@ -102,9 +106,8 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
                 path += `/${returnMonthDay}`;
             }
 
-            const url = new URL(provider.url);
             url.pathname = path;
-
+            url.searchParams.append("market", userRegion);
             url.searchParams.append("adults", passengers.toString());
             url.searchParams.append("children", "0");
             url.searchParams.append("adultsv2", passengers.toString());
@@ -119,22 +122,24 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         case "Booking.com": {
              // Generate a clean URL without tracking parameters to avoid "flight expired" issues.
             const baseUrl = new URL(provider.url);
-            let path = `/flights/${departureCity}.CITY-${destinationCity}.AIRPORT/`;
+            let path = `/flights/`;
 
-            const params = new URLSearchParams();
-            params.append('type', retDate ? 'ROUNDTRIP' : 'ONEWAY');
-            params.append('adults', passengers.toString());
-            params.append('cabinClass', cabinClass.toUpperCase());
-            params.append('children', '');
-            params.append('from', `${departureCity}.CITY`);
-            params.append('to', `${destinationCity}.AIRPORT`);
-            params.append('fromLocationName', departureCityInfo.label);
-            params.append('toLocationName', destinationCityInfo.label);
-            params.append('depart', departDate);
+            const params = new URLSearchParams({
+                type: retDate ? 'ROUNDTRIP' : 'ONEWAY',
+                adults: passengers.toString(),
+                cabinClass: cabinClass.toUpperCase(),
+                children: '',
+                from: `${departureCity}.CITY`,
+                to: `${destinationCity}.AIRPORT`,
+                fromLocationName: departureCityInfo.label,
+                toLocationName: destinationCityInfo.label,
+                depart: departDate,
+                sort: 'BEST'
+            });
+
             if (retDate) {
                 params.append('return', retDate);
             }
-            params.append('sort', 'BEST');
 
             return `${baseUrl.origin}${path}?${params.toString()}`;
         }

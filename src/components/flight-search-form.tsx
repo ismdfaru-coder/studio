@@ -47,7 +47,7 @@ const formSchema = z.object({
 });
 
 type FlightSearchFormProps = {
-  onSearch: (data: SearchParams) => void;
+  onSearch: (data: Omit<SearchParams, 'userRegion'>) => void;
   isSearching: boolean;
 };
 

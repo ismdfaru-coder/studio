@@ -30,7 +30,7 @@ const getCityLabel = (code: string) => {
 }
 
 export const generateMockFlights = (
-  params: SearchParams,
+  params: Omit<SearchParams, 'userRegion'>,
   provider: string
 ): Flight[] => {
   const numFlights = Math.floor(Math.random() * 5); // 0 to 4 flights per provider
