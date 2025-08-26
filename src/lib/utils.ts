@@ -24,12 +24,12 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
     const departureCityInfo = CITIES.find(c => c.value === departureCity);
     const destinationCityInfo = CITIES.find(c => c.value === destinationCity);
 
-    // If city info is not found, we cannot proceed with detailed URL generation for some providers.
-    if (!departureCityInfo || !destinationCityInfo) return provider.url;
-
+    // If city info is not found for some providers, we cannot proceed with detailed URL generation.
+    // For others, we might be able to use the raw codes.
 
     switch (provider.name) {
         case "Google Flights": {
+            if (!departureCityInfo || !destinationCityInfo) return provider.url;
             const baseUrl = 'https://www.google.com/travel/flights';
             let q = `Flights to ${destinationCityInfo.label} from ${departureCityInfo.label} on ${departDate}`;
             if (retDate) {
@@ -71,6 +71,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Expedia": {
+            if (!departureCityInfo || !destinationCityInfo) return provider.url;
             const baseUrl = 'https://www.expedia.com/Flights-Search';
             const params = new URLSearchParams();
             
@@ -118,17 +119,17 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
         }
 
         case "Booking.com": {
-             // Generate a clean URL without tracking parameters to avoid "flight expired" issues.
+            if (!departureCityInfo || !destinationCityInfo) return provider.url;
             const baseUrl = new URL(provider.url);
-            let path = `/flights/`;
+            const path = '/flights/search-results/';
 
             const params = new URLSearchParams({
                 type: retDate ? 'ROUNDTRIP' : 'ONEWAY',
                 adults: passengers.toString(),
                 cabinClass: cabinClass.toUpperCase(),
                 children: '',
-                from: `${departureCity}.CITY`,
-                to: `${destinationCity}.AIRPORT`,
+                from: `${departureCityInfo.value}.CITY`,
+                to: `${destinationCityInfo.value}.CITY`,
                 fromLocationName: departureCityInfo.label,
                 toLocationName: destinationCityInfo.label,
                 depart: departDate,
@@ -138,7 +139,7 @@ export function getProviderUrl(provider: Provider, searchParams: SearchParams): 
             if (retDate) {
                 params.append('return', retDate);
             }
-
+            
             return `${baseUrl.origin}${path}?${params.toString()}`;
         }
         
